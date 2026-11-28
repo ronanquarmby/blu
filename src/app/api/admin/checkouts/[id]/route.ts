@@ -118,7 +118,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       include: { lines: true, customer: true },
     });
 
-    let email = null as Awaited<ReturnType<typeof sendAbandonedCartEmail>> | null;
+    const email = null as Awaited<ReturnType<typeof sendAbandonedCartEmail>> | null;
     if (body.sendEmail && (checkout.email || checkout.customer?.email)) {
       const result = await sendRecoveryForCheckout(id, body.discountCode);
       if ("error" in result && result.error) {

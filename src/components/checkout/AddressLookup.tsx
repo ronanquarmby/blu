@@ -103,6 +103,7 @@ export function AddressLookup({
               <button
                 type="button"
                 role="option"
+                aria-selected={false}
                 className={frostedItemCls}
                 onClick={() => {
                   onSelect(item);

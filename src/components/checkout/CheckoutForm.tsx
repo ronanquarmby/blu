@@ -292,7 +292,6 @@ export function CheckoutForm() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh when cart total or email changes
   }, [validated.subtotalMinor, form.email, form.discountCode]);
 
   useEffect(() => {
@@ -338,43 +337,6 @@ export function CheckoutForm() {
       setForm((prev) => ({ ...prev, password: "" }));
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Could not sign in.");
-    } finally {
-      setAuthLoading(false);
-    }
-  }
-
-  async function createAccount(e: React.FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthLoading(true);
-    try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-          firstName: form.firstName,
-          lastName: form.lastName,
-          phone: form.phone,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not create account.");
-      setCustomer(data.customer);
-      setForm((prev) => ({
-        ...applyCustomerToForm(data.customer),
-        line1: prev.line1,
-        line2: prev.line2,
-        city: prev.city,
-        province: prev.province,
-        postalCode: prev.postalCode,
-        country: prev.country,
-        password: "",
-      }));
-      setMode("guest");
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Could not create account.");
     } finally {
       setAuthLoading(false);
     }

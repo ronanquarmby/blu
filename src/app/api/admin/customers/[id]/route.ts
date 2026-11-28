@@ -78,7 +78,7 @@ export async function PATCH(
 
   try {
     const customer = await prisma.$transaction(async (tx) => {
-      const updated = await tx.customer.update({
+      await tx.customer.update({
         where: { id },
         data: {
           firstName: firstName || null,

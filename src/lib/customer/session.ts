@@ -91,6 +91,7 @@ export async function getCustomerSession() {
     },
   });
   if (!customer || !customer.passwordHash) return null;
-  const { passwordHash: _, ...safe } = customer;
+  const { passwordHash, ...safe } = customer;
+  void passwordHash;
   return { session, customer: safe };
 }
