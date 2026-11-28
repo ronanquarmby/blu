@@ -76,8 +76,8 @@ export function WaterSystemShowcase() {
               </TextReveal>
               <TextReveal delay={0.14}>
                 <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-white/95 md:mt-5 md:text-base">
-                  Blu 4-in-1 for boiling, ice-cold, sparkling and ambient water — plus a dedicated
-                  water chiller.
+                  Blu 4-in-1 under-sink systems for boiling, ice-cold, sparkling and ambient water —
+                  plus a dedicated water chiller.
                 </p>
               </TextReveal>
               <ShowcaseFeatureRow features={waterShowcaseFeatures} />

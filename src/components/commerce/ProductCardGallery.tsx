@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
@@ -28,14 +28,33 @@ export function ProductCardGallery({
 }) {
   const router = useRouter();
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ active: boolean; startX: number; scrollLeft: number; moved: boolean }>({
+  const drag = useRef<{
+    active: boolean;
+    axis: "x" | "y" | null;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    moved: boolean;
+  }>({
     active: false,
+    axis: null,
     startX: 0,
+    startY: 0,
     scrollLeft: 0,
     moved: false,
   });
   const [index, setIndex] = useState(0);
   const slides = images.length > 0 ? images : [];
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const blockVertical = (event: TouchEvent) => {
+      if (drag.current.axis === "x") event.preventDefault();
+    };
+    el.addEventListener("touchmove", blockVertical, { passive: false });
+    return () => el.removeEventListener("touchmove", blockVertical);
+  }, [slides.length]);
 
   const syncIndex = useCallback(() => {
     const el = scrollerRef.current;
@@ -87,32 +106,49 @@ export function ProductCardGallery({
     >
       <div
         ref={scrollerRef}
-        className="flex aspect-[4/5] cursor-pointer snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        onScroll={syncIndex}
+        className="flex aspect-[4/5] cursor-pointer snap-x snap-mandatory touch-pan-y overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_img]:pointer-events-none"
+        onScroll={() => {
+          const el = scrollerRef.current;
+          if (el && el.scrollTop !== 0) el.scrollTop = 0;
+          syncIndex();
+        }}
         onPointerDown={(e) => {
           const el = scrollerRef.current;
-          if (!el) return;
+          if (!el || (e.pointerType === "mouse" && e.button !== 0)) return;
           drag.current = {
             active: true,
+            axis: null,
             startX: e.clientX,
+            startY: e.clientY,
             scrollLeft: el.scrollLeft,
             moved: false,
           };
-          el.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
           const el = scrollerRef.current;
           if (!el || !drag.current.active) return;
           const dx = e.clientX - drag.current.startX;
-          if (Math.abs(dx) > 6) drag.current.moved = true;
+          const dy = e.clientY - drag.current.startY;
+          if (!drag.current.axis) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            drag.current.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+            if (drag.current.axis === "y") {
+              drag.current.active = false;
+              return;
+            }
+            el.setPointerCapture(e.pointerId);
+          }
+          if (drag.current.axis !== "x") return;
+          drag.current.moved = true;
           el.scrollLeft = drag.current.scrollLeft - dx;
         }}
         onPointerUp={(e) => {
           const el = scrollerRef.current;
-          const wasDrag = drag.current.moved;
+          const wasDrag = drag.current.moved || drag.current.axis === "y";
           drag.current.active = false;
-          if (el) {
-            el.releasePointerCapture(e.pointerId);
+          drag.current.axis = null;
+          if (el?.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          if (el && wasDrag && drag.current.moved) {
             const width = el.clientWidth || 1;
             const nearest = Math.round(el.scrollLeft / width);
             el.scrollTo({ left: nearest * width, behavior: "smooth" });
@@ -122,6 +158,7 @@ export function ProductCardGallery({
         }}
         onPointerCancel={() => {
           drag.current.active = false;
+          drag.current.axis = null;
         }}
         role="region"
         aria-roledescription="carousel"

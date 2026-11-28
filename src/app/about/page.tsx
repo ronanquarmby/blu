@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { SupportContentCard, SupportPage } from "@/components/content/SupportPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { pageContent } from "@/lib/content/pages";
+import { seo } from "@/lib/seo/metadata";
+import { breadcrumbSchema, graph } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Our Story",
-  description:
-    "Blu is a family-run South African brand creating thoughtfully designed water and air solutions — from Johannesburg to homes, restaurants and hotels nationwide.",
-};
+export const metadata = seo.about;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Our Story", href: "/about" },
+];
 
 /** Optional story imagery — drop files in /public/about/ and set paths here when ready. */
 const storyImages: Record<string, { src: string; alt: string } | null> = {
@@ -20,7 +23,8 @@ export default function AboutPage() {
   const about = pageContent.about;
 
   return (
-    <SupportPage eyebrow="Brand" title={about.title} intro={about.intro}>
+    <SupportPage eyebrow="Brand" title={about.title} intro={about.intro} crumbs={crumbs}>
+      <JsonLd data={graph(breadcrumbSchema(crumbs))} />
       <div className="grid gap-6 md:gap-8">
         <SupportContentCard className="text-center">
           <p className="font-display text-2xl text-blu-deep md:text-3xl">{about.slogan}</p>

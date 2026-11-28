@@ -1,0 +1,130 @@
+import type { Metadata } from "next";
+
+const shareImage = "/assets/lifestyle/water-lifestyle-kitchen.webp";
+
+/** Title without the brand suffix. The root template appends " | Blu". */
+export function pageMetadata(input: {
+  title: string;
+  description: string;
+  path: string;
+  /** Use when the title already includes the brand, so it is not repeated. */
+  absoluteTitle?: string;
+  image?: string;
+  index?: boolean;
+}): Metadata {
+  const socialTitle = input.absoluteTitle ?? `${input.title} | Blu`;
+  const image = input.image ?? shareImage;
+  return {
+    title: input.absoluteTitle ? { absolute: input.absoluteTitle } : input.title,
+    description: input.description,
+    alternates: { canonical: input.path },
+    openGraph: {
+      title: socialTitle,
+      description: input.description,
+      url: input.path,
+      siteName: "Blu",
+      locale: "en_ZA",
+      type: "website",
+      images: [{ url: image, alt: "Blu under-sink water system in a South African kitchen" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description: input.description,
+      images: [image],
+    },
+    robots:
+      input.index === false
+        ? { index: false, follow: false }
+        : {
+            index: true,
+            follow: true,
+            googleBot: {
+              index: true,
+              follow: true,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+              "max-video-preview": -1,
+            },
+          },
+  };
+}
+
+export const seo = {
+  home: pageMetadata({
+    title: "Blu",
+    absoluteTitle: "Blu | Under-Sink Water Systems & Dehumidifiers",
+    description:
+      "Shop Blu under-sink water systems and dehumidifiers in South Africa. Boiling, ice-cold, sparkling and ambient water, plus humidity control. Nationwide delivery.",
+    path: "/",
+    image: "/assets/lifestyle/water-lifestyle-kitchen.webp",
+  }),
+  shop: pageMetadata({
+    title: "Shop Water Systems & Dehumidifiers",
+    description:
+      "Browse Blu under-sink water systems, home dehumidifiers, RO filters and the Smart Tap. Designed for South African homes, with nationwide delivery.",
+    path: "/shop",
+  }),
+  water: pageMetadata({
+    title: "Under-Sink Water Systems",
+    description:
+      "Blu 4-in-1 under-sink water systems give boiling, ice-cold, sparkling and ambient water from one unit, plus a dedicated water chiller. Shop in South Africa.",
+    path: "/water-systems",
+    image: "/assets/lifestyle/water-lifestyle-kitchen.webp",
+  }),
+  dehumidifiers: pageMetadata({
+    title: "Home Dehumidifiers",
+    description:
+      "Blu 20L and 50L dehumidifiers help reduce excess humidity and the damp conditions that encourage mould. Made for humid and coastal South African homes.",
+    path: "/dehumidifiers",
+    image: "/assets/lifestyle/dehumidifier-lifestyle.webp",
+  }),
+  about: pageMetadata({
+    title: "Our Story",
+    description:
+      "Blu is a family-run Johannesburg brand designing under-sink water systems and dehumidifiers for homes, restaurants and hotels across South Africa.",
+    path: "/about",
+  }),
+  faq: pageMetadata({
+    title: "Water System & Dehumidifier FAQ",
+    description:
+      "Answers on Blu under-sink water systems, the Smart Tap, RO filters, dehumidifiers, South African shipping, 14-day returns and the 1-year warranty.",
+    path: "/faq",
+  }),
+  contact: pageMetadata({
+    title: "Contact Our Johannesburg Team",
+    description:
+      "Contact Blu in Johannesburg about under-sink water systems, dehumidifiers, orders and support. We reply within 1–2 business days and ship nationwide.",
+    path: "/contact",
+  }),
+  manuals: pageMetadata({
+    title: "Product Manuals & Guides",
+    description:
+      "Find manuals and guides for Blu under-sink water systems, dehumidifiers and RO filters. Look up the guide for your model.",
+    path: "/manuals",
+  }),
+  shipping: pageMetadata({
+    title: "Shipping & Returns",
+    description:
+      "Blu ships nationwide across South Africa with Standard and Express options. Unused products in the original box can be returned within 14 days.",
+    path: "/shipping-returns",
+  }),
+  warranty: pageMetadata({
+    title: "1-Year Product Warranty",
+    description:
+      "Blu’s 1-year limited warranty covers manufacturing defects on water systems, dehumidifiers and eligible accessories under normal use in South Africa.",
+    path: "/warranty",
+  }),
+  privacy: pageMetadata({
+    title: "Privacy Policy",
+    description:
+      "How Blu collects and uses personal and order information when you shop for water systems and dehumidifiers in South Africa.",
+    path: "/privacy",
+  }),
+  terms: pageMetadata({
+    title: "Terms & Conditions",
+    description:
+      "Terms for buying Blu water systems, dehumidifiers and accessories, including shipping, returns and site use in South Africa.",
+    path: "/terms",
+  }),
+} as const;

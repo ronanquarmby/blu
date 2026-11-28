@@ -1,18 +1,22 @@
-import type { Metadata } from "next";
 import { SupportContentCard, SupportPage } from "@/components/content/SupportPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { pageContent } from "@/lib/content/pages";
+import { seo } from "@/lib/seo/metadata";
+import { breadcrumbSchema, graph } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Warranty",
-  description:
-    "Blu’s 1-year limited warranty covers manufacturing defects under normal use. Learn what is covered and how to claim.",
-};
+export const metadata = seo.warranty;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Warranty", href: "/warranty" },
+];
 
 export default function WarrantyPage() {
   const content = pageContent.warranty;
 
   return (
-    <SupportPage title={content.title} intro={content.intro}>
+    <SupportPage title={content.title} intro={content.intro} crumbs={crumbs}>
+      <JsonLd data={graph(breadcrumbSchema(crumbs))} />
       <div className="grid gap-6 md:gap-8">
         {content.sections.map((section) => (
           <SupportContentCard key={section.id}>

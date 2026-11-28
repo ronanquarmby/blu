@@ -3,6 +3,9 @@ import { WaterSystemShowcase } from "@/components/home/WaterSystemShowcase";
 import { DehumidifierShowcase } from "@/components/home/DehumidifierShowcase";
 import { FiltersShowcase } from "@/components/home/FiltersShowcase";
 import { BrandBenefits } from "@/components/home/BrandBenefits";
+import { seo } from "@/lib/seo/metadata";
+
+export const metadata = seo.home;
 
 export default function HomePage() {
   return (

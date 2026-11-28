@@ -1,28 +1,12 @@
-import type { Metadata } from "next";
 import { DehumidifiersLanding } from "@/components/dehumidifiers/DehumidifiersLanding";
+import { dehumidifierFaqs } from "@/lib/content/product-faqs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getProductsByCategory } from "@/lib/catalogue";
-import { storeConfig } from "@/lib/config/store";
 import { resolveMediaSrc } from "@/lib/media/resolve";
+import { seo } from "@/lib/seo/metadata";
+import { absoluteUrl, breadcrumbSchema, faqSchema, graph, indexableFaqs } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Blu Dehumidifiers",
-  description:
-    "A drier, healthier home. Blu dehumidifiers help reduce excess humidity and create fresher, more comfortable living spaces. Better Living. By Blu.",
-  alternates: {
-    canonical: `${storeConfig.siteUrl}/dehumidifiers`,
-  },
-  openGraph: {
-    title: "Blu Dehumidifiers — Better Living. By Blu.",
-    description:
-      "Take control of excess moisture and create a fresher, more comfortable home — especially in humid or coastal environments.",
-    images: [
-      {
-        url: "/assets/lifestyle/dehumidifier-lifestyle.webp",
-        alt: "Blu dehumidifier in a coastal living room",
-      },
-    ],
-  },
-};
+export const metadata = seo.dehumidifiers;
 
 export const revalidate = 120;
 
@@ -31,42 +15,47 @@ export default async function DehumidifiersPage() {
     (p) => p.id === "blu-dehumidifier-20l" || p.id === "blu-dehumidifier-50l",
   );
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Blu Dehumidifiers",
-    itemListElement: products.map((product, index) => {
-      const imageSrc = resolveMediaSrc(product.media.primary);
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "Product",
+  const jsonLd = graph(
+    {
+      "@type": "ItemList",
+      name: "Blu home dehumidifiers",
+      itemListElement: products.map((product, index) => {
+        const imageSrc = resolveMediaSrc(product.media.primary);
+        return {
+          "@type": "ListItem",
+          position: index + 1,
           name: product.name,
-          description: product.description,
-          sku: product.sku,
-          image: imageSrc ? [`${storeConfig.siteUrl}${imageSrc}`] : undefined,
-          offers: {
-            "@type": "Offer",
-            priceCurrency: product.currency,
-            price: (product.priceMinor / 100).toFixed(2),
-            availability:
-              product.availability === "available"
-                ? "https://schema.org/InStock"
-                : "https://schema.org/PreOrder",
-            url: `${storeConfig.siteUrl}/products/${product.slug}`,
+          url: absoluteUrl(`/products/${product.slug}`),
+          item: {
+            "@type": "Product",
+            name: product.name,
+            description: product.shortDescription || product.description,
+            sku: product.sku,
+            image: imageSrc ? [absoluteUrl(imageSrc)] : undefined,
+            offers: {
+              "@type": "Offer",
+              priceCurrency: product.currency,
+              price: (product.priceMinor / 100).toFixed(2),
+              availability:
+                product.availability === "available"
+                  ? "https://schema.org/InStock"
+                  : "https://schema.org/PreOrder",
+              url: absoluteUrl(`/products/${product.slug}`),
+            },
           },
-        },
-      };
-    }),
-  };
+        };
+      }),
+    },
+    breadcrumbSchema([
+      { name: "Home", href: "/" },
+      { name: "Dehumidifiers", href: "/dehumidifiers" },
+    ]),
+    faqSchema(indexableFaqs(dehumidifierFaqs)),
+  );
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <DehumidifiersLanding products={products} />
     </>
   );

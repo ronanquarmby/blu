@@ -91,8 +91,7 @@ export function FiltersShowcase() {
               </TextReveal>
               <TextReveal delay={0.14}>
                 <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/95 md:mt-5 md:text-base">
-                  Three replaceable cartridges — PPC, RO and T33 — for Blu RO systems in 100G and
-                  600G.
+                  Cleaner water, from the first pour, with Blu filters made for everyday drinking.
                 </p>
               </TextReveal>
 

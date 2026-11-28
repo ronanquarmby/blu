@@ -6,6 +6,17 @@ import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 
+const exploreLinks = [
+  { href: "/water-systems", label: "Water Systems" },
+  { href: "/dehumidifiers", label: "Dehumidifiers" },
+  { href: "/shop", label: "Shop" },
+  { href: "/shop?category=filters", label: "RO Filters" },
+  { href: "/about", label: "Our Story" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/manuals", label: "Manuals" },
+  { href: "/contact", label: "Contact" },
+];
+
 const centerLinks = [
   {
     href: "/shop",
@@ -111,6 +122,18 @@ export function SiteFooter() {
 
         <SocialLinks tone="dark" />
       </div>
+
+      <nav aria-label="Popular pages" className="border-t border-blu-deep/10">
+        <ul className="blu-container-wide flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-4 text-sm text-blu-deep/75">
+          {exploreLinks.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="hover:text-blu-deep">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="border-t border-blu-deep/10">
         <div className="blu-container-wide flex flex-col gap-2 py-4 text-xs text-blu-muted md:flex-row md:items-center md:justify-between">

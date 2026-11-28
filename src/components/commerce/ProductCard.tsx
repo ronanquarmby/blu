@@ -1,13 +1,28 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { formatMoney, storeConfig } from "@/lib/config/store";
 import type { Product } from "@/lib/types/product";
 import { ProductCardGallery } from "@/components/commerce/ProductCardGallery";
 
+function useFinePointer() {
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setFine(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return fine;
+}
+
 export function ProductCard({ product }: { product: Product }) {
   const reduceMotion = useReducedMotion();
+  const finePointer = useFinePointer();
+  const canLift = !reduceMotion && finePointer;
   const images =
     product.media.gallery.length > 0
       ? product.media.gallery
@@ -20,8 +35,8 @@ export function ProductCard({ product }: { product: Product }) {
       className="group"
       initial="rest"
       animate="rest"
-      whileHover={reduceMotion ? undefined : "hover"}
-      whileTap={reduceMotion ? undefined : "tap"}
+      whileHover={canLift ? "hover" : undefined}
+      whileTap={canLift ? "tap" : undefined}
       variants={{
         rest: { y: 0 },
         hover: { y: -5 },

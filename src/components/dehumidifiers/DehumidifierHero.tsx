@@ -52,8 +52,8 @@ export function DehumidifierHero() {
           </TextReveal>
           <TextReveal immediate delay={0.14}>
             <p className="mt-6 max-w-[38ch] text-base leading-relaxed text-white/92 md:text-lg">
-              Remove excess humidity, help prevent mould and create a fresher, more comfortable
-              living space — especially in humid or coastal environments.
+              Remove excess humidity, help prevent mould and create a fresher home — built for
+              humid and coastal South Africa.
             </p>
           </TextReveal>
           <TextReveal immediate delay={0.2}>

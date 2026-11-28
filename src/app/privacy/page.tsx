@@ -1,17 +1,22 @@
-import type { Metadata } from "next";
 import { SupportContentCard, SupportPage } from "@/components/content/SupportPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { pageContent } from "@/lib/content/pages";
+import { seo } from "@/lib/seo/metadata";
+import { breadcrumbSchema, graph } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How Blu handles personal and order information.",
-};
+export const metadata = seo.privacy;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Privacy Policy", href: "/privacy" },
+];
 
 export default function PrivacyPage() {
   const [intro, ...rest] = pageContent.privacy.body;
 
   return (
-    <SupportPage eyebrow="Legal" title={pageContent.privacy.title} intro={intro}>
+    <SupportPage eyebrow="Legal" title={pageContent.privacy.title} intro={intro} crumbs={crumbs}>
+      <JsonLd data={graph(breadcrumbSchema(crumbs))} />
       <SupportContentCard>
         <ul className="space-y-5">
           {rest.map((paragraph) => (

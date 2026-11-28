@@ -1,19 +1,28 @@
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { SectionContainer } from "@/components/ui/SectionContainer";
+import type { Crumb } from "@/lib/seo/schema";
 
 export function SupportPage({
   eyebrow = "Support",
   title,
   intro,
+  crumbs,
   children,
 }: {
   eyebrow?: string;
   title: string;
   intro?: string;
+  crumbs?: Crumb[];
   children: React.ReactNode;
 }) {
   return (
     <div className="bg-[#F4F7FA] pb-24 pt-36 md:pb-28 md:pt-44">
       <SectionContainer wide>
+        {crumbs && (
+          <div className="mx-auto mb-8 flex max-w-3xl justify-center">
+            <Breadcrumbs items={crumbs} />
+          </div>
+        )}
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-blu-muted">
             {eyebrow}

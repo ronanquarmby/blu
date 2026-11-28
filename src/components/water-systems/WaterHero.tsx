@@ -62,8 +62,8 @@ export function WaterHero() {
           </TextReveal>
           <TextReveal immediate delay={0.14}>
             <p className="mt-6 max-w-[38ch] text-base leading-relaxed text-white/92 md:text-lg">
-              Blu 4-in-1 for boiling, ice-cold, sparkling and ambient water — plus a dedicated Blu
-              Water Chiller for everyday refreshment.
+              Blu 4-in-1 under-sink systems for boiling, ice-cold, sparkling and ambient water —
+              plus a dedicated water chiller for South African homes.
             </p>
           </TextReveal>
           <TextReveal immediate delay={0.2}>

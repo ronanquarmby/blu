@@ -4,9 +4,11 @@ import { FAQAccordion } from "@/components/content/FAQAccordion";
 import { ProductCard } from "@/components/commerce/ProductCard";
 import { ProductGallery } from "@/components/commerce/ProductGallery";
 import { ProductPurchasePanel } from "@/components/commerce/ProductPurchasePanel";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionContainer } from "@/components/ui/SectionContainer";
-import { storeConfig } from "@/lib/config/store";
 import type { Product } from "@/lib/types/product";
+import { productCrumbs, productGraph } from "@/lib/seo/schema";
 import {
   getAllProducts,
   getCompatibleAddons,
@@ -31,18 +33,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product" };
+  const description = searchDescription(product);
   return {
     title: product.seo.title,
-    description: product.seo.description,
+    description,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
-      title: product.seo.title,
-      description: product.seo.description,
+      title: `${product.seo.title} | Blu`,
+      description,
+      url: `/products/${product.slug}`,
       ...(product.media.primary
         ? { images: [{ url: product.media.primary, alt: product.name }] }
         : {}),
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.seo.title} | Blu`,
+      description,
+      ...(product.media.primary ? { images: [product.media.primary] } : {}),
+    },
   };
+}
+
+function searchDescription(product: Product) {
+  const seo = product.seo.description.trim();
+  const short = product.shortDescription.trim();
+  const base = /coming soon|photography/i.test(seo) && short ? short : seo || short || product.name;
+  const withPlace = /south africa/i.test(base)
+    ? base
+    : `${base.replace(/\.+$/, "")}. Ships across South Africa.`;
+  const text = withPlace.replace(/\s+/g, " ").trim();
+  return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, "")}…` : text;
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -55,36 +76,21 @@ export default async function ProductPage({ params }: Props) {
     await Promise.all(product.relatedProductIds.map((id) => getProductById(id)))
   ).filter((p): p is Product => Boolean(p));
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    sku: product.sku,
-    brand: { "@type": "Brand", name: "Blu" },
-    image: product.media.gallery.length ? product.media.gallery : undefined,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: product.currency,
-      price: (product.priceMinor / 100).toFixed(2),
-      availability:
-        product.availability === "available"
-          ? "https://schema.org/InStock"
-          : "https://schema.org/PreOrder",
-      url: `${storeConfig.siteUrl}/products/${product.slug}`,
-    },
-  };
+  const shippingNote = /will be confirmed|before launch/i.test(product.shippingNote)
+    ? "Nationwide South African delivery. Choose Standard or Express at checkout."
+    : product.shippingNote;
+  const warrantyNote = /will be published|placeholder/i.test(product.warrantyNote)
+    ? "1-year limited warranty from the date of purchase against manufacturing defects under normal use."
+    : product.warrantyNote;
 
   return (
     <div className="bg-[#F4F7FA] pb-24 pt-36 md:pb-28 md:pt-44">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={productGraph(product)} />
 
       <SectionContainer wide>
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16 xl:gap-20">
+          <Breadcrumbs items={productCrumbs(product)} />
+          <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16 xl:gap-20">
             <ProductGallery images={product.media.gallery} productName={product.name} />
             <div className="flex h-full flex-col justify-start lg:pt-1">
               <ProductPurchasePanel product={product} compatibleAddons={addons} />
@@ -140,10 +146,10 @@ export default async function ProductPage({ params }: Props) {
             )}
             <div className="mt-10 space-y-3 rounded-2xl border border-blu-border/80 bg-white/70 p-5 text-sm text-blu-muted">
               <p>
-                <strong className="text-blu-deep">Shipping:</strong> {product.shippingNote}
+                <strong className="text-blu-deep">Shipping:</strong> {shippingNote}
               </p>
               <p>
-                <strong className="text-blu-deep">Warranty:</strong> {product.warrantyNote}
+                <strong className="text-blu-deep">Warranty:</strong> {warrantyNote}
               </p>
             </div>
           </div>

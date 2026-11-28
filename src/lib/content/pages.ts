@@ -87,6 +87,26 @@ export const pageContent = {
         question: "Can I buy as a guest?",
         answer: "Yes. An account is optional — guest checkout is fully supported.",
       },
+      {
+        question: "Where can I buy a Blu under-sink water system in South Africa?",
+        answer:
+          "Blu under-sink water systems are sold on bluliving.co.za. Blu is based in Johannesburg and ships nationwide across South Africa.",
+      },
+      {
+        question: "What does the Blu 4-in-1 water system do?",
+        answer:
+          "The Blu 4-in-1 — 4L is an under-sink system that dispenses boiling, ice-cold, sparkling and ambient filtered water. The Blu Smart Tap is an optional add-on and is not included.",
+      },
+      {
+        question: "Which Blu dehumidifier should I choose?",
+        answer:
+          "The 20L dehumidifier is for everyday living spaces. The 50L is the higher-capacity choice for larger spaces or a heavier moisture load.",
+      },
+      {
+        question: "Do Blu RO filters include replacement cartridges?",
+        answer:
+          "The 100G and 600G RO filters include starter cartridges. Replacement PPC, RO membrane and T33 cartridges are sold separately.",
+      },
     ],
   },
   shippingReturns: {

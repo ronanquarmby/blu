@@ -1,17 +1,22 @@
-import type { Metadata } from "next";
 import { SupportContentCard, SupportPage } from "@/components/content/SupportPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { pageContent } from "@/lib/content/pages";
+import { seo } from "@/lib/seo/metadata";
+import { breadcrumbSchema, graph } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: "Terms governing Blu purchases, shipping, returns and site use.",
-};
+export const metadata = seo.terms;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Terms & Conditions", href: "/terms" },
+];
 
 export default function TermsPage() {
   const [intro, ...rest] = pageContent.terms.body;
 
   return (
-    <SupportPage eyebrow="Legal" title={pageContent.terms.title} intro={intro}>
+    <SupportPage eyebrow="Legal" title={pageContent.terms.title} intro={intro} crumbs={crumbs}>
+      <JsonLd data={graph(breadcrumbSchema(crumbs))} />
       <SupportContentCard>
         <ul className="space-y-5">
           {rest.map((paragraph) => (

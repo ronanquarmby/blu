@@ -1,16 +1,21 @@
-import type { Metadata } from "next";
 import { ContactForm } from "@/components/content/ContactForm";
 import { SupportContentCard, SupportPage } from "@/components/content/SupportPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { pageContent } from "@/lib/content/pages";
+import { seo } from "@/lib/seo/metadata";
+import { breadcrumbSchema, graph } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch with Blu about products, orders and support.",
-};
+export const metadata = seo.contact;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Contact", href: "/contact" },
+];
 
 export default function ContactPage() {
   return (
-    <SupportPage title={pageContent.contact.title} intro={pageContent.contact.intro}>
+    <SupportPage title={pageContent.contact.title} intro={pageContent.contact.intro} crumbs={crumbs}>
+      <JsonLd data={graph(breadcrumbSchema(crumbs))} />
       <div className="grid gap-6 md:gap-8">
         <SupportContentCard>
           <h2 className="font-display text-xl text-blu-deep">Send a message</h2>
