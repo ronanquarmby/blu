@@ -19,6 +19,17 @@ const OPENING: ChatBubble = {
     "Hi — I’m Sam at Blu. I can help with products, shipping, warranty, or checking an order if you share the email on the order and your order number (or BLU- reference).",
 };
 
+function readSafeArea(side: "left" | "right") {
+  const probe = document.createElement("div");
+  probe.style.position = "fixed";
+  probe.style.visibility = "hidden";
+  probe.style.paddingLeft = `env(safe-area-inset-${side})`;
+  document.body.appendChild(probe);
+  const value = Number.parseFloat(getComputedStyle(probe).paddingLeft);
+  probe.remove();
+  return Number.isFinite(value) ? value : 0;
+}
+
 function linkify(text: string) {
   const parts = text.split(/(\/[a-z0-9\-/_]+)/gi);
   return parts.map((part, i) => {
@@ -47,27 +58,42 @@ export function ChatWidget() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatBubble[]>([OPENING]);
   const [mounted, setMounted] = useState(false);
-  const [frame, setFrame] = useState({ compact: false, height: 560 });
+  const [frame, setFrame] = useState({ compact: true, height: 420, width: 320, left: 12 });
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setMounted(true);
     const update = () => {
-      const compact = window.innerWidth < 768;
-      const visible = window.visualViewport?.height ?? window.innerHeight;
+      const viewport = window.visualViewport;
+      const visibleW = viewport?.width ?? window.innerWidth;
+      const visibleH = viewport?.height ?? window.innerHeight;
+      const offsetLeft = viewport?.offsetLeft ?? 0;
+      const compact = visibleW < 768;
+      const gutter = 12;
+      const safeLeft = readSafeArea("left");
+      const safeRight = readSafeArea("right");
+      const available = visibleW - gutter * 2 - safeLeft - safeRight;
+      const width = Math.min(compact ? available : 380, available);
+      const left = compact
+        ? offsetLeft + gutter + safeLeft
+        : offsetLeft + Math.max(gutter, visibleW - width - 24 - safeRight);
       const reserved = compact ? 108 : 120;
       setFrame({
         compact,
-        height: Math.max(240, Math.min(visible - reserved, compact ? visible * 0.7 : 560)),
+        width: Math.max(0, Math.floor(width)),
+        left: Math.max(0, Math.floor(left)),
+        height: Math.max(240, Math.min(visibleH - reserved, compact ? visibleH * 0.7 : 560)),
       });
     };
     update();
     window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
     window.visualViewport?.addEventListener("resize", update);
     window.visualViewport?.addEventListener("scroll", update);
     return () => {
       window.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
       window.visualViewport?.removeEventListener("resize", update);
       window.visualViewport?.removeEventListener("scroll", update);
     };
@@ -87,8 +113,8 @@ export function ChatWidget() {
   }, [messages, open, loading, reduceMotion]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    if (open && !frame.compact) inputRef.current?.focus();
+  }, [open, frame.compact]);
 
   async function send() {
     const text = input.trim();
@@ -163,30 +189,24 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed z-[80] flex flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl"
-            style={
-              frame.compact
-                ? {
-                    left: 12,
-                    right: 12,
-                    width: "auto",
-                    bottom: "calc(4.75rem + env(safe-area-inset-bottom, 0px))",
-                    height: frame.height,
-                    maxHeight: frame.height,
-                  }
-                : {
-                    right: 24,
-                    bottom: 96,
-                    width: 380,
-                    height: frame.height,
-                    maxHeight: "calc(100dvh - 7.5rem)",
-                  }
-            }
+            className="fixed z-[80] flex min-w-0 max-w-none flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl"
+            style={{
+              left: frame.left,
+              right: "auto",
+              width: frame.width,
+              maxWidth: frame.width,
+              boxSizing: "border-box",
+              bottom: frame.compact
+                ? "calc(4.75rem + env(safe-area-inset-bottom, 0px))"
+                : 96,
+              height: frame.height,
+              maxHeight: frame.height,
+            }}
             role="dialog"
             aria-label="Chat with Blu"
           >
-            <header className="flex items-center justify-between border-b border-blu-border bg-[#F4F7FA] px-4 py-3">
-              <div>
+            <header className="flex min-w-0 items-center justify-between gap-3 border-b border-blu-border bg-[#F4F7FA] px-4 py-3">
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-blu-deep">Sam at Blu</p>
                 <p className="text-xs text-blu-muted">Usually replies in a few seconds</p>
               </div>
@@ -207,7 +227,7 @@ export function ChatWidget() {
                   className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       m.role === "user"
                         ? "rounded-br-md bg-blu-deep text-white"
                         : "rounded-bl-md bg-[#edf3f7] text-blu-deep"
@@ -242,7 +262,7 @@ export function ChatWidget() {
               <label className="sr-only" htmlFor="blu-chat-input">
                 Message
               </label>
-              <div className="flex items-end gap-2">
+              <div className="flex min-w-0 items-end gap-2">
                 <textarea
                   id="blu-chat-input"
                   ref={inputRef}
@@ -256,7 +276,7 @@ export function ChatWidget() {
                     }
                   }}
                   placeholder="Ask about products, orders, warranty…"
-                  className="max-h-28 min-h-[2.75rem] flex-1 resize-none rounded-xl border border-blu-border bg-white px-3 py-2 text-sm text-blu-deep outline-none focus:border-blu-teal"
+                  className="max-h-28 min-h-[2.75rem] w-0 min-w-0 flex-1 resize-none rounded-xl border border-blu-border bg-white px-3 py-2 text-base text-blu-deep outline-none focus:border-blu-teal sm:text-sm"
                 />
                 <button
                   type="submit"
