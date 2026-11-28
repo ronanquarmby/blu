@@ -2,7 +2,7 @@ export const storeConfig = {
   brand: {
     name: "Blu",
     slogan: "Better Living. By Blu.",
-    tagline: "Thoughtfully designed water and air solutions for healthier, more comfortable homes.",
+    tagline: "Smart home solutions for a healthier, more comfortable home.",
   },
   currency: {
     code: "ZAR" as const,

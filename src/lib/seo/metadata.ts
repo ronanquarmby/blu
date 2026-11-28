@@ -10,6 +10,7 @@ export function pageMetadata(input: {
   /** Use when the title already includes the brand, so it is not repeated. */
   absoluteTitle?: string;
   image?: string;
+  imageAlt?: string;
   index?: boolean;
 }): Metadata {
   const socialTitle = input.absoluteTitle ?? `${input.title} | Blu`;
@@ -25,7 +26,7 @@ export function pageMetadata(input: {
       siteName: "Blu",
       locale: "en_ZA",
       type: "website",
-      images: [{ url: image, alt: "Blu under-sink water system in a South African kitchen" }],
+      images: [{ url: image, alt: input.imageAlt ?? "Blu — Better Living" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -53,9 +54,9 @@ export function pageMetadata(input: {
 export const seo = {
   home: pageMetadata({
     title: "Blu",
-    absoluteTitle: "Blu | Under-Sink Water Systems & Dehumidifiers",
+    absoluteTitle: "Blu | Better Living. Smart Home Solutions",
     description:
-      "Shop Blu under-sink water systems and dehumidifiers in South Africa. Boiling, ice-cold, sparkling and ambient water, plus humidity control. Nationwide delivery.",
+      "Better living, by Blu. Smart home solutions for healthier, more comfortable homes across South Africa, with a growing range of thoughtfully designed appliances.",
     path: "/",
     image: "/assets/lifestyle/water-lifestyle-kitchen.webp",
   }),
@@ -71,6 +72,7 @@ export const seo = {
       "Blu 4-in-1 under-sink water systems give boiling, ice-cold, sparkling and ambient water from one unit, plus a dedicated water chiller. Shop in South Africa.",
     path: "/water-systems",
     image: "/assets/lifestyle/water-lifestyle-kitchen.webp",
+    imageAlt: "Blu under-sink water system in a South African kitchen",
   }),
   dehumidifiers: pageMetadata({
     title: "Home Dehumidifiers",
@@ -78,11 +80,13 @@ export const seo = {
       "Blu 20L and 50L dehumidifiers help reduce excess humidity and the damp conditions that encourage mould. Made for humid and coastal South African homes.",
     path: "/dehumidifiers",
     image: "/assets/lifestyle/dehumidifier-lifestyle.webp",
+    imageAlt: "Blu dehumidifier in a coastal living room",
   }),
   about: pageMetadata({
     title: "Our Story",
+    absoluteTitle: "About Blu | Better Living. Smart Home Solutions",
     description:
-      "Blu is a family-run Johannesburg brand designing under-sink water systems and dehumidifiers for homes, restaurants and hotels across South Africa.",
+      "Blu is a family-run Johannesburg brand creating smart home solutions for better living — for homes, restaurants and hotels across South Africa.",
     path: "/about",
   }),
   faq: pageMetadata({

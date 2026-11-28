@@ -7,7 +7,7 @@ export const pageContent = {
   about: {
     title: "Our Story",
     intro:
-      "Blu began with a family living between coastal and city homes in South Africa — and a simple wish for water and air that felt better every day.",
+      "Blu is a family-run smart home brand for better living. It began between coastal and city homes in South Africa, and is built to grow into a wider range of thoughtfully designed appliances.",
     slogan: "Better Living. By Blu.",
     sections: [
       {
@@ -23,7 +23,7 @@ export const pageContent = {
         title: "Designed for homes, hospitality, and everything between",
         paragraphs: [
           "From homeowners refreshing a kitchen, to restaurants plating under pressure, to hotels looking after guests night after night, the need is shared: reliable comfort without visual noise.",
-          "Blu water systems and dehumidifiers are designed with that local understanding in mind — practical for South African spaces, refined enough for contemporary interiors, and ready for both private homes and commercial hospitality environments.",
+          "The current range begins with water systems and dehumidifiers, designed for South African spaces and ready for homes and hospitality. Blu is a smart home brand, built to grow into a wider range of thoughtfully designed appliances.",
         ],
       },
       {
@@ -61,7 +61,7 @@ export const pageContent = {
       {
         question: "What does Blu make?",
         answer:
-          "Blu offers under-sink water systems and dehumidifiers designed for modern home living.",
+          "Blu is a smart home brand for better living. The current range includes under-sink water systems and dehumidifiers, and Blu is building toward a wider range of smart home appliances.",
       },
       {
         question: "Is the Smart Tap included with water systems?",

@@ -16,19 +16,19 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(storeConfig.siteUrl),
   title: {
-    default: "Blu | Under-Sink Water Systems & Dehumidifiers",
+    default: "Blu | Better Living. Smart Home Solutions",
     template: "%s | Blu",
   },
   description:
-    "Shop Blu under-sink water systems and dehumidifiers in South Africa. Boiling, ice-cold, sparkling and ambient water, plus humidity control. Nationwide delivery.",
+    "Better living, by Blu. Smart home solutions for healthier, more comfortable homes across South Africa, with a growing range of thoughtfully designed appliances.",
   applicationName: "Blu",
   authors: [{ name: "Blu", url: storeConfig.siteUrl }],
   creator: "Blu",
   category: "home appliances",
   openGraph: {
-    title: "Blu | Under-Sink Water Systems & Dehumidifiers",
+    title: "Blu | Better Living. Smart Home Solutions",
     description:
-      "Under-sink water systems and dehumidifiers for healthier, more comfortable South African homes.",
+      "Smart home solutions for healthier, more comfortable homes across South Africa.",
     type: "website",
     siteName: "Blu",
     locale: "en_ZA",
@@ -36,15 +36,15 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/assets/lifestyle/water-lifestyle-kitchen.webp",
-        alt: "Blu under-sink water system in a South African kitchen",
+        alt: "Blu — Better Living",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blu | Under-Sink Water Systems & Dehumidifiers",
+    title: "Blu | Better Living. Smart Home Solutions",
     description:
-      "Under-sink water systems and dehumidifiers for healthier, more comfortable South African homes.",
+      "Smart home solutions for healthier, more comfortable homes across South Africa.",
     images: ["/assets/lifestyle/water-lifestyle-kitchen.webp"],
   },
   robots: {

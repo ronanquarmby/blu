@@ -31,7 +31,7 @@ export const mainPages: { name: string; href: string; description: string }[] = 
   {
     name: "Our Story",
     href: "/about",
-    description: "The family-run Johannesburg brand behind Blu.",
+    description: "Blu is a smart home brand for better living, based in Johannesburg.",
   },
   {
     name: "FAQ",
@@ -54,7 +54,7 @@ export function organizationSchema() {
     url: site,
     logo: absoluteUrl("/android-chrome-512x512.png"),
     description:
-      "Blu is a family-run Johannesburg brand that designs under-sink water systems and dehumidifiers for homes, restaurants and hotels across South Africa.",
+      "Blu is a family-run Johannesburg smart home brand. Better Living. By Blu. Blu creates thoughtfully designed appliances for healthier, more comfortable homes, restaurants and hotels across South Africa. The current range includes water systems and dehumidifiers, and the brand is built to grow into a wider range of smart home appliances.",
     areaServed: { "@type": "Country", name: "South Africa" },
     address: {
       "@type": "PostalAddress",
@@ -72,7 +72,7 @@ export function websiteSchema() {
     name: "Blu",
     url: site,
     description:
-      "Under-sink water systems and dehumidifiers for healthier, more comfortable South African homes.",
+      "Smart home solutions for better living. Thoughtfully designed appliances for healthier, more comfortable homes across South Africa.",
     inLanguage: "en-ZA",
     publisher: { "@id": `${site}/#organization` },
   };
