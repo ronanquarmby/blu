@@ -60,13 +60,12 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       <JsonLd data={graph(breadcrumbSchema(shopCrumbs))} />
       <SectionContainer>
         <Breadcrumbs items={shopCrumbs} />
-        <p className="mt-6 text-xs uppercase tracking-[0.18em] text-blu-muted">Shop</p>
-        <h1 className="mt-3 font-display text-4xl md:text-5xl text-blu-deep">
+        <h1 className="mt-6 font-display text-4xl md:text-5xl text-blu-deep">
           Smart home appliances
         </h1>
         <p className="mt-4 max-w-xl text-blu-muted">
-          Water systems, dehumidifiers, filters, taps and the rest of the Blu range. Ships
-          nationwide across South Africa.
+          Find the right Blu for your home. Explore the smart home range, made for better
+          living, and shipped nationwide across South Africa.
         </p>
 
         <div className="mt-10">
