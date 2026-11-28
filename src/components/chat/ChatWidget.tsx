@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 
@@ -45,8 +46,32 @@ export function ChatWidget() {
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatBubble[]>([OPENING]);
+  const [mounted, setMounted] = useState(false);
+  const [frame, setFrame] = useState({ compact: false, height: 560 });
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    const update = () => {
+      const compact = window.innerWidth < 768;
+      const visible = window.visualViewport?.height ?? window.innerHeight;
+      const reserved = compact ? 108 : 120;
+      setFrame({
+        compact,
+        height: Math.max(240, Math.min(visible - reserved, compact ? visible * 0.7 : 560)),
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -128,7 +153,7 @@ export function ChatWidget() {
     }
   }
 
-  return (
+  const widget = (
     <>
       <AnimatePresence>
         {open && (
@@ -138,7 +163,25 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-3 top-3 bottom-[5.75rem] z-[60] flex h-auto w-auto flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl md:inset-x-auto md:right-6 md:top-auto md:bottom-24 md:h-[min(560px,calc(100dvh-7.5rem))] md:w-[380px]"
+            className="fixed z-[80] flex flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl"
+            style={
+              frame.compact
+                ? {
+                    left: 12,
+                    right: 12,
+                    width: "auto",
+                    bottom: "calc(4.75rem + env(safe-area-inset-bottom, 0px))",
+                    height: frame.height,
+                    maxHeight: frame.height,
+                  }
+                : {
+                    right: 24,
+                    bottom: 96,
+                    width: 380,
+                    height: frame.height,
+                    maxHeight: "calc(100dvh - 7.5rem)",
+                  }
+            }
             role="dialog"
             aria-label="Chat with Blu"
           >
@@ -157,7 +200,7 @@ export function ChatWidget() {
               </button>
             </header>
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
               {messages.map((m) => (
                 <div
                   key={m.id}
@@ -233,7 +276,7 @@ export function ChatWidget() {
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Chat with Blu"}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[60] flex h-14 items-center gap-2 rounded-full bg-blu-deep px-5 text-sm font-medium text-white shadow-lg hover:bg-[#033445] md:right-6"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[80] flex h-12 items-center gap-2 rounded-full bg-blu-deep px-4 text-sm font-medium text-white shadow-lg hover:bg-[#033445] sm:h-14 sm:px-5 sm:right-6"
         whileHover={reduceMotion ? undefined : { scale: 1.03 }}
         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       >
@@ -242,4 +285,7 @@ export function ChatWidget() {
       </motion.button>
     </>
   );
+
+  if (mounted) return createPortal(widget, document.body);
+  return widget;
 }
