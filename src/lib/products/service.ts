@@ -33,7 +33,7 @@ export type ProductUpsertInput = {
   };
 };
 
-export async function listProducts(opts?: { q?: string; status?: ProductStatus }) {
+export async function listProducts(opts?: { q?: string; status?: ProductStatus; lean?: boolean }) {
   const where: Prisma.ProductWhereInput = {};
   if (opts?.status) where.status = opts.status;
   if (opts?.q) {
@@ -46,10 +46,22 @@ export async function listProducts(opts?: { q?: string; status?: ProductStatus }
   return prisma.product.findMany({
     where,
     orderBy: { updatedAt: "desc" },
-    include: {
-      variants: { include: { inventory: true }, orderBy: { position: "asc" } },
-      media: { orderBy: { position: "asc" } },
-    },
+    include: opts?.lean
+      ? {
+          variants: {
+            orderBy: { position: "asc" },
+            select: {
+              sku: true,
+              priceMinor: true,
+              inventory: { select: { available: true } },
+            },
+          },
+          media: { orderBy: { position: "asc" }, take: 1, select: { url: true } },
+        }
+      : {
+          variants: { include: { inventory: true }, orderBy: { position: "asc" } },
+          media: { orderBy: { position: "asc" } },
+        },
   });
 }
 

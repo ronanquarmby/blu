@@ -27,7 +27,17 @@ export default async function AdminOrdersPage({
     },
     orderBy: { createdAt: "desc" },
     take: 100,
-    include: { customer: true, invoices: true },
+    select: {
+      id: true,
+      number: true,
+      reference: true,
+      createdAt: true,
+      email: true,
+      channel: true,
+      financialStatus: true,
+      fulfillmentStatus: true,
+      totalMinor: true,
+    },
   });
 
   return (

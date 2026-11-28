@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/db";
@@ -50,17 +51,42 @@ export function decodeSession(token: string | undefined | null): SessionPayload 
   }
 }
 
-export async function getStaffSession() {
+type StaffSnap = {
+  id: string;
+  email: string;
+  name: string;
+  role: StaffRole;
+  active: boolean;
+};
+
+const staffCache = new Map<string, { staff: StaffSnap; exp: number }>();
+
+async function readStaffSession() {
   const jar = await cookies();
   const token = jar.get(STAFF_COOKIE)?.value;
   const session = decodeSession(token);
   if (!session) return null;
+
+  const cached = staffCache.get(session.staffId);
+  if (cached && cached.exp > Date.now()) {
+    return { session, staff: cached.staff };
+  }
+
   const staff = await prisma.staffUser.findFirst({
     where: { id: session.staffId, active: true },
+    select: { id: true, email: true, name: true, role: true, active: true },
   });
-  if (!staff) return null;
+  if (!staff) {
+    staffCache.delete(session.staffId);
+    return null;
+  }
+
+  staffCache.set(session.staffId, { staff, exp: Date.now() + 60_000 });
   return { session, staff };
 }
+
+/** One staff lookup per request, then reused for a minute across admin navigations. */
+export const getStaffSession = cache(readStaffSession);
 
 export async function requireStaff() {
   const result = await getStaffSession();

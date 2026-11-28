@@ -18,7 +18,7 @@ export default async function AdminProductsPage({
     statusParam === "ACTIVE" || statusParam === "DRAFT" || statusParam === "ARCHIVED"
       ? (statusParam as ProductStatus)
       : undefined;
-  const products = await listProducts({ q, status: statusFilter });
+  const products = await listProducts({ q, status: statusFilter, lean: true });
 
   const tabs = [
     { href: "/admin/products", label: "All", status: undefined as string | undefined },

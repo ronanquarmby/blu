@@ -8,20 +8,38 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 export default async function AdminHomePage() {
   await requireStaffOrRedirect();
 
-  const [productCount, orderCount, openCheckouts, recentOrders, unpaidInvoices, newMessages] =
-    await Promise.all([
-      prisma.product.count({ where: { status: "ACTIVE" } }),
-      prisma.order.count({ where: { status: { not: "DRAFT" } } }),
-      prisma.checkout.count({ where: { status: { in: ["OPEN", "ABANDONED"] } } }),
-      prisma.order.findMany({
-        where: { status: { not: "DRAFT" } },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-        include: { customer: true },
-      }),
-      prisma.invoice.count({ where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "OVERDUE"] } } }),
-      prisma.contactMessage.count({ where: { status: "NEW" } }),
-    ]);
+  const [[counts], recentOrders] = await Promise.all([
+    prisma.$queryRaw<
+      {
+        productCount: number;
+        orderCount: number;
+        openCheckouts: number;
+        unpaidInvoices: number;
+        newMessages: number;
+      }[]
+    >`
+      SELECT
+        (SELECT COUNT(*)::int FROM "Product" WHERE status = 'ACTIVE') AS "productCount",
+        (SELECT COUNT(*)::int FROM "Order" WHERE status <> 'DRAFT') AS "orderCount",
+        (SELECT COUNT(*)::int FROM "Checkout" WHERE status IN ('OPEN', 'ABANDONED')) AS "openCheckouts",
+        (SELECT COUNT(*)::int FROM "Invoice" WHERE status IN ('ISSUED', 'PARTIALLY_PAID', 'OVERDUE')) AS "unpaidInvoices",
+        (SELECT COUNT(*)::int FROM "ContactMessage" WHERE status = 'NEW') AS "newMessages"
+    `,
+    prisma.order.findMany({
+      where: { status: { not: "DRAFT" } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: {
+        id: true,
+        number: true,
+        createdAt: true,
+        email: true,
+        status: true,
+        totalMinor: true,
+      },
+    }),
+  ]);
+  const { productCount, orderCount, openCheckouts, unpaidInvoices, newMessages } = counts;
 
   return (
     <div className="space-y-5">
