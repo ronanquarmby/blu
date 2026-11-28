@@ -38,7 +38,7 @@ export const storeConfig = {
     provider: (process.env.PAYMENT_PROVIDER ?? "test") as "test" | "payfast" | "peach" | "stripe",
     testMode: process.env.PAYMENT_TEST_MODE !== "false",
   },
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.bluliving.co.za",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bluliving.co.za",
 } as const;
 
 export type StoreConfig = typeof storeConfig;
