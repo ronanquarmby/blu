@@ -156,15 +156,16 @@ export async function POST(request: Request) {
       metadata: { reference: order.reference },
     });
 
-    const updated = updateOrderStatus(
-      order.id,
-      payment.status === "succeeded" ? "paid" : "pending_payment",
-      {
-        provider: payment.provider,
-        paymentId: payment.paymentId,
-        status: payment.status,
-      },
-    );
+    const updated =
+      updateOrderStatus(
+        order.id,
+        payment.status === "succeeded" ? "paid" : "pending_payment",
+        {
+          provider: payment.provider,
+          paymentId: payment.paymentId,
+          status: payment.status,
+        },
+      ) ?? order;
 
     const paid = payment.status === "succeeded";
     const billing = parsed.data.billingSameAsShipping

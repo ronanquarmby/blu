@@ -231,21 +231,17 @@ export async function recordDiscountUsage(input: {
 /** Resolve storefront eligibility from the current customer session. */
 export async function discountContextFromSession() {
   const { getCustomerSession } = await import("@/lib/customer/session");
-  const session = await getCustomerSession();
-  if (!session) {
+  const result = await getCustomerSession();
+  if (!result) {
     return {
       sessionEmail: null as string | null,
       isRegistered: false,
       customerId: null as string | null,
     };
   }
-  const customer = await prisma.customer.findUnique({
-    where: { id: session.customerId },
-    select: { id: true, email: true, passwordHash: true },
-  });
   return {
-    sessionEmail: customer?.email ?? session.email,
-    isRegistered: Boolean(customer?.passwordHash),
-    customerId: customer?.id ?? session.customerId,
+    sessionEmail: result.customer.email,
+    isRegistered: true,
+    customerId: result.customer.id,
   };
 }

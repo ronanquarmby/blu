@@ -33,6 +33,14 @@ const sizes = {
 
 const MotionLink = motion.create(Link);
 
+type PrimaryButtonProps = Common &
+  Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"
+  > & {
+    href?: string;
+  };
+
 export function PrimaryButton({
   children,
   className = "",
@@ -42,10 +50,7 @@ export function PrimaryButton({
   arrow = false,
   href,
   ...props
-}: Common &
-  ButtonHTMLAttributes<HTMLButtonElement> & {
-    href?: string;
-  }) {
+}: PrimaryButtonProps) {
   const reduceMotion = useReducedMotion();
   const radius = pill ? "rounded-full" : "rounded-[var(--rde-radius)]";
   const cls = `relative inline-flex items-center justify-center gap-2 overflow-hidden ${radius} font-medium disabled:opacity-50 disabled:pointer-events-none ${styles[variant]} ${sizes[size]} ${className}`;
@@ -113,7 +118,7 @@ export function PrimaryButton({
   return (
     <motion.button
       className={cls}
-      {...(props as ButtonHTMLAttributes<HTMLButtonElement>)}
+      {...props}
       initial="rest"
       whileHover="hover"
       whileTap="tap"
