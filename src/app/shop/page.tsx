@@ -62,11 +62,11 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <Breadcrumbs items={shopCrumbs} />
         <p className="mt-6 text-xs uppercase tracking-[0.18em] text-blu-muted">Shop</p>
         <h1 className="mt-3 font-display text-4xl md:text-5xl text-blu-deep">
-          Water systems, dehumidifiers and filters
+          Smart home appliances
         </h1>
         <p className="mt-4 max-w-xl text-blu-muted">
-          Under-sink water systems, home dehumidifiers, RO filters, and the Blu Smart Tap for
-          compatible systems. Ships nationwide across South Africa.
+          Water systems, dehumidifiers, filters, taps and the rest of the Blu range. Ships
+          nationwide across South Africa.
         </p>
 
         <div className="mt-10">

@@ -56,11 +56,11 @@ Not indexed: `/admin`, `/api`, `/checkout`, `/cart`, and filtered shop URLs such
 
 ### Shop `/shop`
 
-- Title: Shop Water Systems & Dehumidifiers | Blu
-- Description: Browse Blu under-sink water systems, home dehumidifiers, RO filters and the Smart Tap. Designed for South African homes, with nationwide delivery.
-- Visible H1: Water systems, dehumidifiers and filters
-- Phrases: shop Blu, water systems, dehumidifiers, RO filters, Smart Tap, South Africa
-- This page stays specific because it is the catalogue, not the brand homepage
+- Title: Shop Smart Home Appliances | Blu
+- Description: Shop Blu smart home appliances. Water systems, dehumidifiers, filters, taps and more, for healthier homes across South Africa.
+- Visible H1: Smart home appliances
+- Phrases: shop Blu, smart home appliances, water systems, dehumidifiers, filters, taps, South Africa
+- This page is the whole catalogue, so the title stays on the brand range rather than one product family
 
 ### Water systems `/water-systems`
 

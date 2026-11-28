@@ -26,7 +26,7 @@ export const mainPages: { name: string; href: string; description: string }[] = 
   {
     name: "Shop",
     href: "/shop",
-    description: "All Blu water systems, dehumidifiers, RO filters and the Smart Tap.",
+    description: "Blu smart home appliances, including water systems, dehumidifiers, filters and taps.",
   },
   {
     name: "Our Story",

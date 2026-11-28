@@ -61,9 +61,9 @@ export const seo = {
     image: "/assets/lifestyle/water-lifestyle-kitchen.webp",
   }),
   shop: pageMetadata({
-    title: "Shop Water Systems & Dehumidifiers",
+    title: "Shop Smart Home Appliances",
     description:
-      "Browse Blu under-sink water systems, home dehumidifiers, RO filters and the Smart Tap. Designed for South African homes, with nationwide delivery.",
+      "Shop Blu smart home appliances. Water systems, dehumidifiers, filters, taps and more, for healthier homes across South Africa.",
     path: "/shop",
   }),
   water: pageMetadata({
