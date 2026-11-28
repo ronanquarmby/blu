@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Download product manuals and guides for Blu water systems and dehumidifiers.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export default async function ManualsPage() {
   const products = await getSellableDevices();

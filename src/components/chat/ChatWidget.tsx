@@ -138,7 +138,7 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-24 right-4 z-[60] flex h-[min(560px,calc(100dvh-7.5rem))] w-[min(100vw-2rem,380px)] flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl md:right-6"
+            className="fixed inset-x-3 top-3 bottom-[5.75rem] z-[60] flex h-auto w-auto flex-col overflow-hidden rounded-2xl border border-blu-border bg-white shadow-2xl md:inset-x-auto md:right-6 md:top-auto md:bottom-24 md:h-[min(560px,calc(100dvh-7.5rem))] md:w-[380px]"
             role="dialog"
             aria-label="Chat with Blu"
           >
@@ -233,7 +233,7 @@ export function ChatWidget() {
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Chat with Blu"}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-4 z-[60] flex h-14 items-center gap-2 rounded-full bg-blu-deep px-5 text-sm font-medium text-white shadow-lg hover:bg-[#033445] md:right-6"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[60] flex h-14 items-center gap-2 rounded-full bg-blu-deep px-5 text-sm font-medium text-white shadow-lg hover:bg-[#033445] md:right-6"
         whileHover={reduceMotion ? undefined : { scale: 1.03 }}
         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       >

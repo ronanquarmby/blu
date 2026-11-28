@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ProductStatus } from "@prisma/client";
 import { getStaffSession } from "@/lib/admin/session";
 import { parseZarToMinor } from "@/lib/admin/money";
+import { invalidateCatalogue } from "@/lib/catalogue";
 import { createProduct, listProducts } from "@/lib/products/service";
 
 export async function GET(request: Request) {
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
           }
         : undefined,
     });
+    invalidateCatalogue();
     return NextResponse.json({ product }, { status: 201 });
   } catch (e) {
     return NextResponse.json(

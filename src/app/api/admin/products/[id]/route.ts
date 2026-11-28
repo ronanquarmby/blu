@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ProductStatus } from "@prisma/client";
 import { getStaffSession } from "@/lib/admin/session";
 import { parseZarToMinor } from "@/lib/admin/money";
+import { invalidateCatalogue } from "@/lib/catalogue";
 import {
   deleteProduct,
   getProductById,
@@ -29,14 +30,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     if (body.action === "archive") {
       const product = await setProductStatus(id, ProductStatus.ARCHIVED);
+      invalidateCatalogue();
       return NextResponse.json({ product });
     }
     if (body.action === "restore") {
       const product = await setProductStatus(id, ProductStatus.ACTIVE);
+      invalidateCatalogue();
       return NextResponse.json({ product });
     }
     if (body.action === "draft") {
       const product = await setProductStatus(id, ProductStatus.DRAFT);
+      invalidateCatalogue();
       return NextResponse.json({ product });
     }
     if (body.action === "set_status" && body.status) {
@@ -45,6 +49,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
       const product = await setProductStatus(id, status);
+      invalidateCatalogue();
       return NextResponse.json({ product });
     }
 
@@ -72,6 +77,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const fresh = await getProductById(id);
+    invalidateCatalogue();
     return NextResponse.json({ product: fresh ?? product });
   } catch (e) {
     return NextResponse.json(
@@ -88,6 +94,7 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
 
   try {
     await deleteProduct(id);
+    invalidateCatalogue();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(

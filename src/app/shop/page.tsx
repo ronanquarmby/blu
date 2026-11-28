@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Browse Blu water systems, dehumidifiers, filters and taps.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 type SearchParams = Promise<{ category?: string; sort?: string }>;
 

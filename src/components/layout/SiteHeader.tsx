@@ -112,7 +112,7 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
               variant={light ? "light" : "primary"}
               size="sm"
               arrow
-              className="hidden md:inline-flex"
+              className="hidden shrink-0 whitespace-nowrap md:inline-flex md:px-3 md:py-1.5 md:text-xs lg:px-4 lg:py-2 lg:text-sm"
             >
               Shop Now
             </PrimaryButton>
