@@ -212,11 +212,18 @@ export function ChatWidget() {
               </div>
               <button
                 type="button"
-                className="rounded-full px-2 py-1 text-sm text-blu-muted hover:bg-white hover:text-blu-deep"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-blu-muted hover:bg-white hover:text-blu-deep"
                 onClick={() => setOpen(false)}
                 aria-label="Close chat"
               >
-                Close
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                  <path
+                    d="M3 3l8 8M11 3L3 11"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </header>
 
@@ -296,7 +303,7 @@ export function ChatWidget() {
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Chat with Blu"}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[80] flex h-12 items-center gap-2 rounded-full bg-blu-deep px-4 text-sm font-medium text-white shadow-lg hover:bg-[#033445] sm:h-14 sm:px-5 sm:right-6"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[80] flex h-12 cursor-pointer items-center gap-2 rounded-full bg-blu-deep px-4 text-sm font-medium text-white shadow-lg hover:bg-[#033445] sm:h-14 sm:px-5 sm:right-6"
         whileHover={reduceMotion ? undefined : { scale: 1.03 }}
         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       >
