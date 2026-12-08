@@ -82,6 +82,14 @@ export const seo = {
     image: "/assets/lifestyle/dehumidifier-lifestyle.webp",
     imageAlt: "Blu dehumidifier in a coastal living room",
   }),
+  filters: pageMetadata({
+    title: "600G Water Filter",
+    description:
+      "The Blu 600G under-sink RO filter for South African kitchens. Three stages, starter cartridges included, and a simple replacement rhythm for PPC, RO and T33.",
+    path: "/filters",
+    image: "/assets/lifestyle/filters-lifestyle-kitchen.webp",
+    imageAlt: "Blu under-sink water filter in a kitchen",
+  }),
   about: pageMetadata({
     title: "Our Story",
     absoluteTitle: "About Blu | Better Living. Smart Home Solutions",

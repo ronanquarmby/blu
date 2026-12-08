@@ -26,9 +26,9 @@ const pageResults = [
     keywords: ["dehumidifier", "humidity", "moisture", "air"],
   },
   {
-    href: "/shop?category=filters",
+    href: "/filters",
     title: "Filters",
-    subtitle: "100G, 600G and cartridges",
+    subtitle: "600G RO filter and cartridges",
     keywords: ["filter", "filters", "ro", "100g", "600g", "ppc", "t33", "cartridge", "purifier"],
   },
   {

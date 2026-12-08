@@ -1,3 +1,4 @@
+import { filterFaqs } from "@/lib/content/filters";
 import { pageContent } from "@/lib/content/pages";
 import { getAllProducts } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/config/store";
@@ -90,11 +91,17 @@ export async function buildChatKnowledge(): Promise<string> {
     "DEHUMIDIFIERS FAQ",
     ...dehumidifierFaqs.map((i) => `Q: ${i.q}\nA: ${i.a}`),
     "",
+    "FILTERS",
+    "The filters page features the Blu 600G. The 100G remains in the shop but is not the focus of that page.",
+    "Cartridge rhythm on the filters page: PPC pre-filter every 6 months; RO membrane and T33 once a year. Starter cartridges are included with the 600G.",
+    "A cartridge subscription is offered when buying a Blu filter, at a discount. The subscription price is still to be confirmed and cannot be added to the cart yet.",
+    ...filterFaqs.map((i) => `Q: ${i.question}\nA: ${i.answer}`),
+    "",
     "ACTIVE PRODUCTS",
     ...(productLines.length > 0 ? productLines : ["(No active products listed.)"]),
     "",
     "USEFUL LINKS",
-    "/shop, /water-systems, /dehumidifiers, /products/[slug], /faq, /warranty, /shipping-returns, /contact, /checkout",
+    "/shop, /water-systems, /dehumidifiers, /filters, /products/[slug], /faq, /warranty, /shipping-returns, /contact, /checkout",
   ];
 
   return parts.join("\n");

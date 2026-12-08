@@ -11,7 +11,7 @@ import { SiteSearch } from "./SiteSearch";
 const productLinks = [
   { href: "/water-systems", label: "Water Systems" },
   { href: "/dehumidifiers", label: "Dehumidifiers" },
-  { href: "/shop?category=filters", label: "Filters" },
+  { href: "/filters", label: "Filters" },
   { href: "/shop?category=taps", label: "Taps" },
   { href: "/shop", label: "Shop all" },
 ];

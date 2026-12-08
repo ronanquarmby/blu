@@ -31,6 +31,7 @@ export function ProductCursorMark({ kind }: { kind: BluCursor | null }) {
 function routeCursor(pathname: string, category: string | null): BluCursor | null {
   if (pathname === "/dehumidifiers" || pathname.startsWith("/dehumidifiers/")) return "air";
   if (pathname === "/water-systems" || pathname.startsWith("/water-systems/")) return "water";
+  if (pathname === "/filters" || pathname.startsWith("/filters/")) return "water";
   if (pathname === "/shop") return cursorForCategory(category);
   return null;
 }

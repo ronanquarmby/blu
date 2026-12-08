@@ -24,6 +24,11 @@ export const mainPages: { name: string; href: string; description: string }[] = 
     description: "20L and 50L dehumidifiers for humid and coastal homes.",
   },
   {
+    name: "Filters",
+    href: "/filters",
+    description: "The Blu 600G under-sink RO filter, with PPC, RO and T33 cartridges.",
+  },
+  {
     name: "Shop",
     href: "/shop",
     description: "Blu smart home appliances, including water systems, dehumidifiers, filters and taps.",
@@ -134,7 +139,7 @@ export function faqSchema(items: readonly FaqItem[]) {
 const categoryCrumb: Record<ProductCategory, Crumb> = {
   "water-systems": { name: "Water Systems", href: "/water-systems" },
   dehumidifiers: { name: "Dehumidifiers", href: "/dehumidifiers" },
-  filters: { name: "Filters", href: "/shop?category=filters" },
+  filters: { name: "Filters", href: "/filters" },
   taps: { name: "Taps", href: "/shop?category=taps" },
 };
 

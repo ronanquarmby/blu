@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 const productLinks = [
   { href: "/water-systems", label: "Water Systems", hint: "4-in-1 and water chiller" },
   { href: "/dehumidifiers", label: "Dehumidifiers", hint: "Balanced indoor air" },
-  { href: "/shop?category=filters", label: "Filters", hint: "100G, 600G and cartridges" },
+  { href: "/filters", label: "Filters", hint: "600G RO filter" },
   { href: "/shop?category=taps", label: "Taps", hint: "Blu Smart Tap" },
   { href: "/shop", label: "Shop all", hint: "The full Blu range" },
 ];

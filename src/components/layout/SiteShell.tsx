@@ -15,7 +15,7 @@ import { CursorMarkProvider, ProductCursor } from "@/components/cursor/ProductCu
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
-  const overlayRoutes = ["/", "/water-systems", "/dehumidifiers"];
+  const overlayRoutes = ["/", "/water-systems", "/dehumidifiers", "/filters"];
   const isOverlay = overlayRoutes.some(
     (route) => pathname === route || (route !== "/" && pathname?.startsWith(`${route}/`)),
   );

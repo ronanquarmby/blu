@@ -10,7 +10,7 @@ const exploreLinks = [
   { href: "/water-systems", label: "Water Systems" },
   { href: "/dehumidifiers", label: "Dehumidifiers" },
   { href: "/shop", label: "Shop" },
-  { href: "/shop?category=filters", label: "RO Filters" },
+  { href: "/filters", label: "RO Filters" },
   { href: "/about", label: "Our Story" },
   { href: "/faq", label: "FAQ" },
   { href: "/manuals", label: "Manuals" },

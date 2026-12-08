@@ -713,8 +713,8 @@ export const categories: CategoryMeta[] = [
     name: "Filters",
     heroHeading: "Purer water, stage by stage.",
     heroBody:
-      "Blu RO systems in 100G and 600G, with PPC, RO and T33 replacement cartridges.",
-    href: "/shop?category=filters",
+      "The Blu 600G RO filter, with PPC, RO and T33 replacement cartridges.",
+    href: "/filters",
   },
   {
     id: "taps",

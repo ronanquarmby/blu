@@ -7,6 +7,7 @@ const pages: { path: string; priority: number; changeFrequency: MetadataRoute.Si
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/water-systems", priority: 0.9, changeFrequency: "weekly" },
     { path: "/dehumidifiers", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/filters", priority: 0.9, changeFrequency: "weekly" },
     { path: "/shop", priority: 0.9, changeFrequency: "weekly" },
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },

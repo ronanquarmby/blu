@@ -133,7 +133,7 @@ export function FiltersShowcase() {
               <TextReveal delay={0.24}>
                 <div className="mt-7 md:mt-10">
                   <PrimaryButton
-                    href="/shop?category=filters"
+                    href="/filters"
                     variant="light"
                     size="md"
                     arrow
