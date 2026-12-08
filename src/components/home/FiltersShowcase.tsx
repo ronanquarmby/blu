@@ -29,7 +29,11 @@ export function FiltersShowcase() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="filters" className="relative -mt-px overflow-hidden bg-[#022534] text-white">
+    <section
+      id="filters"
+      data-blu-slide="water"
+      className="relative -mt-px overflow-hidden bg-[#022534] text-white"
+    >
       <div className="relative w-full min-h-[100svh] md:min-h-0 md:aspect-[16/9]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

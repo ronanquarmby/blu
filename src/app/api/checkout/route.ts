@@ -186,7 +186,9 @@ export async function POST(request: Request) {
         billingAddress: billing,
         lines: cart.lines.map((line) => ({
           title: line.productName,
-          sku: line.productSlug,
+          variantId: line.variantId,
+          variantTitle: line.variantTitle,
+          sku: line.sku || line.productSlug,
           quantity: line.quantity,
           priceMinor: Math.round(line.lineTotalMinor / Math.max(line.quantity, 1)),
         })),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ProductImageLoupe } from "@/components/commerce/ProductImageLoupe";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 
 export function ProductGallery({
@@ -27,11 +28,11 @@ export function ProductGallery({
           onClick={() => setZoomed(true)}
           aria-label={`Zoom ${productName} image`}
         >
-          <PlaceholderMedia
-            src={current}
-            alt={productName}
-            className="absolute inset-0 h-full w-full transition-transform duration-500 hover:scale-[1.03]"
-          />
+          {current ? (
+            <ProductImageLoupe src={current} alt={productName} />
+          ) : (
+            <PlaceholderMedia alt={productName} className="absolute inset-0 h-full w-full" />
+          )}
         </button>
       </div>
 

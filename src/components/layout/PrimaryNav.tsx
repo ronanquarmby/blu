@@ -22,9 +22,11 @@ const supportLinks = [
 
 type PrimaryNavProps = {
   light: boolean;
+  /** White menu over a light slide — panels use a darker glass so the links stay readable. */
+  onLight?: boolean;
 };
 
-export function PrimaryNav({ light }: PrimaryNavProps) {
+export function PrimaryNav({ light, onLight = false }: PrimaryNavProps) {
   const reduceMotion = useReducedMotion();
   const [productsOpen, setProductsOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -51,7 +53,9 @@ export function PrimaryNav({ light }: PrimaryNavProps) {
     : "relative inline-flex h-9 cursor-pointer items-center gap-1.5 text-[0.9375rem] font-medium leading-none tracking-[0.06em] text-blu-deep/80 hover:text-blu-deep";
 
   const dropdownPanelCls = light
-    ? "border-white/15 bg-white/15 text-white"
+    ? onLight
+      ? "border-white/15 bg-[#022534]/92 text-white"
+      : "border-white/15 bg-white/15 text-white"
     : "border-blu-deep/10 bg-white/90 text-blu-deep";
 
   const dropdownItemCls = light

@@ -10,6 +10,7 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CursorMarkProvider, ProductCursor } from "@/components/cursor/ProductCursor";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -27,20 +28,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <CartProvider>
-      <CartCheckoutSync />
-      <SiteAnalytics />
-      <Suspense fallback={null}>
-        <CartRecover />
-      </Suspense>
-      <div className="flex min-h-dvh flex-col">
-        <SiteHeader tone={headerTone} />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
-      </div>
-      <CartDrawer />
-      <ChatWidget />
+      <CursorMarkProvider>
+        <CartCheckoutSync />
+        <SiteAnalytics />
+        <Suspense fallback={null}>
+          <CartRecover />
+        </Suspense>
+        <div className="flex min-h-dvh flex-col">
+          <SiteHeader tone={headerTone} />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
+        <CartDrawer />
+        <ChatWidget />
+        <Suspense fallback={null}>
+          <ProductCursor />
+        </Suspense>
+      </CursorMarkProvider>
     </CartProvider>
   );
 }

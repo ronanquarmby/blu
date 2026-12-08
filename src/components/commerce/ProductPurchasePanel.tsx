@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { formatMoney, storeConfig } from "@/lib/config/store";
 import type { Product } from "@/lib/types/product";
 import { AddOnSelector } from "@/components/commerce/AddOnSelector";
+import { VariantPicker } from "@/components/commerce/VariantPicker";
 import { QuantitySelector } from "@/components/commerce/QuantitySelector";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useCart } from "@/components/cart/CartProvider";
@@ -15,23 +16,32 @@ const easeOut = [0.22, 1, 0.36, 1] as const;
 export function ProductPurchasePanel({
   product,
   compatibleAddons,
+  variantId,
+  onVariantChange,
 }: {
   product: Product;
   compatibleAddons: Product[];
+  variantId?: string;
+  onVariantChange?: (id: string) => void;
 }) {
   const { addItem } = useCart();
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [addonIds, setAddonIds] = useState<string[]>([]);
+  const choices = product.variants ?? [];
+  const selected = choices.find((variant) => variant.id === variantId) ?? choices[0];
+  const priceMinor = selected?.priceMinor ?? product.priceMinor;
 
   const total = useMemo(() => {
     const addonsTotal = compatibleAddons
       .filter((a) => addonIds.includes(a.id))
       .reduce((sum, a) => sum + a.priceMinor * quantity, 0);
-    return product.priceMinor * quantity + addonsTotal;
-  }, [product, compatibleAddons, addonIds, quantity]);
+    return priceMinor * quantity + addonsTotal;
+  }, [priceMinor, compatibleAddons, addonIds, quantity]);
 
-  const unavailable = product.availability !== "available";
+  const unpriced = priceMinor <= 0;
+  const unavailable =
+    unpriced || product.availability !== "available" || selected?.available === false;
   const reduceMotion = useReducedMotion();
 
   return (
@@ -41,9 +51,18 @@ export function ProductPurchasePanel({
         <h1 className="mt-2 font-display text-3xl md:text-4xl text-blu-deep">{product.name}</h1>
         <p className="mt-4 text-blu-muted max-w-prose">{product.description}</p>
         <p className="mt-4 text-2xl tabular-nums text-blu-deep">
-          {formatMoney(product.priceMinor)}
-          {storeConfig.pricesArePlaceholder ? "*" : ""}
+          {unpriced
+            ? "Price to be confirmed"
+            : `${formatMoney(priceMinor)}${storeConfig.pricesArePlaceholder ? "*" : ""}`}
         </p>
+        {choices.length > 1 && onVariantChange && (
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-blu-muted">
+              Choose a style
+            </p>
+            <VariantPicker variants={choices} value={selected?.id ?? ""} onChange={onVariantChange} />
+          </div>
+        )}
         <p className="mt-1 text-sm capitalize text-blu-muted">
           {product.availability.replace("-", " ")}
         </p>
@@ -178,7 +197,7 @@ export function ProductPurchasePanel({
       <div className="flex flex-wrap items-center gap-4">
         <QuantitySelector value={quantity} onChange={setQuantity} />
         <p className="text-sm text-blu-muted tabular-nums">
-          Configuration total: {formatMoney(total)}
+          Configuration total: {unpriced ? "Price to be confirmed" : formatMoney(total)}
         </p>
       </div>
 
@@ -186,7 +205,7 @@ export function ProductPurchasePanel({
         <PrimaryButton
           disabled={unavailable}
           onClick={() =>
-            addItem({ productId: product.id, quantity, addonIds })
+            addItem({ productId: product.id, variantId: selected?.id, quantity, addonIds })
           }
         >
           Add to cart
@@ -195,7 +214,7 @@ export function ProductPurchasePanel({
           variant="secondary"
           disabled={unavailable}
           onClick={() => {
-            addItem({ productId: product.id, quantity, addonIds });
+            addItem({ productId: product.id, variantId: selected?.id, quantity, addonIds });
             router.push("/checkout");
           }}
         >

@@ -176,6 +176,68 @@ export const products: Product[] = [
     },
   },
   {
+    id: "blu-2in1",
+    slug: "blu-2-in-1",
+    sku: "BLU-WS-2IN1",
+    name: "Blu 2-in-1",
+    shortName: "2-in-1",
+    category: "water-systems",
+    family: "Under-Sink Water Systems",
+    description:
+      "An under-sink Blu system for sparkling and ice-cold water. Photography, pricing and the rest of the specification will be confirmed.",
+    shortDescription: "Sparkling and ice-cold water from one under-sink system.",
+    priceMinor: 0,
+    currency: "ZAR",
+    availability: "coming-soon",
+    features: [
+      { id: "cold", label: "Ice-cold water" },
+      { id: "sparkling", label: "Sparkling water" },
+      { id: "undersink", label: "Under-sink installation" },
+    ],
+    specs: [
+      { label: "Installation", value: "Under-sink", pending: false },
+      { label: "Functions", value: "Sparkling, ice-cold", pending: false },
+      { label: "Dimensions", value: "To be confirmed", pending: true },
+    ],
+    media: {
+      primary: "",
+      gallery: [],
+      detail: [],
+    },
+    compatibleAddons: [
+      { productId: "blu-smart-faucet", defaultSelected: false },
+      { productId: "blu-filter-100g", defaultSelected: false },
+      { productId: "blu-filter-600g", defaultSelected: false },
+    ],
+    relatedProductIds: ["blu-4in1-4l", "blu-water-chiller", "blu-smart-faucet"],
+    seo: {
+      title: "Blu 2-in-1 Under-Sink Water System",
+      description:
+        "Sparkling and ice-cold water from Blu’s 2-in-1 under-sink system. Details to be confirmed. Better Living. By Blu.",
+    },
+    benefits: ["Sparkling and ice-cold water from one under-sink system"],
+    howItWorks: [
+      "The system installs under the sink.",
+      "It dispenses sparkling and ice-cold water. Further details will be confirmed.",
+    ],
+    installation: ["Professional plumbing installation is recommended."],
+    faq: [
+      {
+        question: "What does the Blu 2-in-1 dispense?",
+        answer: "Sparkling and ice-cold water. The rest of the specification will be confirmed.",
+      },
+    ],
+    shippingNote: "Shipping timelines and rates will be confirmed before launch.",
+    warrantyNote: "Warranty terms will be published once finalised.",
+    capabilities: {
+      boiling: false,
+      cold: true,
+      sparkling: true,
+      ambient: false,
+      capacityLitres: null,
+    },
+  },
+  {
     id: "blu-smart-faucet",
     slug: "blu-smart-tap",
     sku: "BLU-TAP-SMART",
@@ -184,21 +246,24 @@ export const products: Product[] = [
     category: "taps",
     family: "Taps",
     description:
-      "The Blu Smart Tap is the refined countertop interface for compatible Blu under-sink water systems.",
-    shortDescription: "Optional countertop tap for compatible Blu water systems.",
+      "The Blu Smart Tap is the fully digital countertop tap for the Blu 4-in-1 under-sink water system. It dispenses hot, cold, sparkling, and ambient water, and you set the exact temperature for each. It can replace an existing kitchen tap.",
+    shortDescription:
+      "Fully digital tap for the Blu 4-in-1, with hot, cold, sparkling, and ambient water.",
     priceMinor: 499900,
     currency: "ZAR",
     availability: "available",
     features: [
-      { id: "controls", label: "Intuitive water selection controls" },
-      { id: "design", label: "Designed for contemporary kitchens" },
-      { id: "compat", label: "Compatible with Blu under-sink systems" },
+      { id: "waters", label: "Hot, cold, sparkling, and ambient water" },
+      { id: "temp", label: "Set the exact temperature for each" },
+      { id: "digital", label: "Fully digital controls" },
+      { id: "compat", label: "For the Blu 4-in-1 only" },
     ],
     specs: [
       { label: "Type", value: "Countertop smart tap", pending: false },
-      { label: "Compatibility", value: "Blu 4-in-1 and Water Chiller systems", pending: false },
-      { label: "Finish", value: "To be confirmed", pending: true },
-      { label: "Control panel", value: "To be confirmed", pending: true },
+      { label: "Compatibility", value: "Blu 4-in-1 under-sink water system only", pending: false },
+      { label: "Finish", value: "Black or Stainless Steel", pending: false },
+      { label: "Control panel", value: "Fully digital", pending: false },
+      { label: "Water", value: "Hot, cold, sparkling, and ambient", pending: false },
     ],
     media: {
       primary: "faucet-primary",
@@ -206,25 +271,28 @@ export const products: Product[] = [
       detail: ["faucet-controls"],
     },
     compatibleAddons: [],
-    relatedProductIds: ["blu-4in1-4l", "blu-water-chiller"],
+    relatedProductIds: ["blu-4in1-4l"],
     seo: {
       title: "Blu Smart Tap",
       description:
-        "Optional Blu Smart Tap for compatible under-sink water systems. Better Living. By Blu.",
+        "Fully digital Blu Smart Tap for the 4-in-1. Hot, cold, sparkling and ambient water, with temperatures you set.",
     },
     benefits: [
-      "A calm, intentional presence on the counter",
-      "Pairs with Blu under-sink water systems",
-      "Add only if you need the complete configuration",
+      "Only used with the Blu 4-in-1 under-sink water system",
+      "Hot, cold, sparkling, and ambient water from one tap",
+      "Fully digital, so you set the exact temperature for each",
+      "Can replace the kitchen tap already on your sink",
     ],
     howItWorks: [
-      "Select the Smart Tap as an optional add-on on a compatible water system page, or purchase it separately where available.",
-      "It connects as the countertop interface for your Blu water system.",
+      "The Smart Tap is installed with the Blu 4-in-1 under the sink and can replace an existing kitchen tap.",
+      "From the tap, choose hot, cold, sparkling, or ambient water.",
+      "Set the exact temperature for each. The controls are fully digital.",
     ],
     faq: [
       {
-        question: "Is the Smart Tap included with water systems?",
-        answer: "No. It is optional and priced separately unless a future bundle states otherwise.",
+        question: "Which system does the Smart Tap work with?",
+        answer:
+          "The Blu 4-in-1 under-sink water system only. It can replace an existing kitchen tap when it is installed with that system. It is optional and priced separately.",
       },
     ],
     shippingNote: "Shipping timelines and rates will be confirmed before launch.",
@@ -653,7 +721,7 @@ export const categories: CategoryMeta[] = [
     slug: "taps",
     name: "Taps",
     heroHeading: "The countertop finish.",
-    heroBody: "The Blu Smart Tap — the optional interface for compatible under-sink systems.",
+    heroBody: "The Blu Smart Tap — the fully digital tap for the Blu 4-in-1.",
     href: "/shop?category=taps",
   },
 ];

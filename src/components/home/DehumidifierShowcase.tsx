@@ -9,7 +9,12 @@ import {
 
 export function DehumidifierShowcase() {
   return (
-    <section id="dehumidifiers" className="relative -mt-px overflow-hidden bg-[#edf3f7] text-white">
+    <section
+      id="dehumidifiers"
+      data-blu-slide="air"
+      data-nav-tone="dark"
+      className="relative -mt-px overflow-hidden bg-[#edf3f7] text-white"
+    >
       {/* Full-height on mobile so copy isn’t crushed; 16:9 from md up */}
       <div className="relative w-full min-h-[100svh] md:min-h-0 md:aspect-[16/9]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -149,6 +149,7 @@ export async function upsertVariant(
     compareAtMinor?: number | null;
     availableForSale?: boolean;
     inventoryAvailable?: number;
+    position?: number;
   },
 ) {
   const location = await prisma.location.findFirst({ where: { isDefault: true } });
@@ -162,6 +163,7 @@ export async function upsertVariant(
         priceMinor: data.priceMinor,
         compareAtMinor: data.compareAtMinor ?? undefined,
         availableForSale: data.availableForSale ?? true,
+        ...(typeof data.position === "number" ? { position: data.position } : {}),
       },
     });
     if (location && typeof data.inventoryAvailable === "number") {
@@ -186,6 +188,7 @@ export async function upsertVariant(
       priceMinor: data.priceMinor,
       compareAtMinor: data.compareAtMinor ?? undefined,
       availableForSale: data.availableForSale ?? true,
+      position: data.position ?? 1,
       inventory: location
         ? {
             create: {
@@ -196,6 +199,92 @@ export async function upsertVariant(
         : undefined,
     },
   });
+}
+
+export async function syncProductVariants(
+  productId: string,
+  rows: {
+    id?: string;
+    title: string;
+    sku: string;
+    priceMinor: number;
+    availableForSale?: boolean;
+    inventoryAvailable?: number;
+  }[],
+) {
+  const normalized = rows
+    .map((row) => ({
+      id: row.id || undefined,
+      title: row.title.trim() || "Default",
+      sku: row.sku.trim(),
+      priceMinor: row.priceMinor,
+      availableForSale: row.availableForSale ?? true,
+      inventoryAvailable: row.inventoryAvailable ?? 0,
+    }))
+    .filter((row) => row.sku.length > 0);
+
+  const seen = new Set<string>();
+  for (const row of normalized) {
+    const key = row.sku.toLowerCase();
+    if (seen.has(key)) {
+      throw new Error(`SKU “${row.sku}” is listed twice. Each finish needs its own SKU.`);
+    }
+    seen.add(key);
+  }
+
+  const existing = await prisma.productVariant.findMany({
+    where: { productId },
+    select: { id: true, sku: true, title: true },
+  });
+  const byId = new Map(existing.map((variant) => [variant.id, variant]));
+  const bySku = new Map(existing.map((variant) => [variant.sku.toLowerCase(), variant]));
+  const claimed = new Set(
+    normalized.flatMap((row) => (row.id && byId.has(row.id) ? [row.id] : [])),
+  );
+
+  for (const [index, row] of normalized.entries()) {
+    let id = row.id && byId.has(row.id) ? row.id : undefined;
+    if (!id) {
+      const match = bySku.get(row.sku.toLowerCase());
+      if (match && !claimed.has(match.id)) {
+        id = match.id;
+        claimed.add(match.id);
+      }
+    }
+
+    const conflict = await prisma.productVariant.findFirst({
+      where: {
+        sku: { equals: row.sku, mode: "insensitive" },
+        ...(id ? { id: { not: id } } : {}),
+      },
+      select: { title: true, productId: true, product: { select: { title: true } } },
+    });
+    if (conflict) {
+      throw new Error(
+        conflict.productId === productId
+          ? `SKU “${row.sku}” is already used by “${conflict.title}”. Each finish needs its own SKU.`
+          : `SKU “${row.sku}” is already used on ${conflict.product.title}. Choose a different SKU.`,
+      );
+    }
+
+    await upsertVariant(productId, { ...row, id, position: index + 1 });
+  }
+}
+
+export async function deleteVariant(productId: string, variantId: string) {
+  const variant = await prisma.productVariant.findFirst({
+    where: { id: variantId, productId },
+    include: { _count: { select: { orderLines: true, checkoutLines: true } } },
+  });
+  if (!variant) return;
+  if (variant._count.orderLines > 0 || variant._count.checkoutLines > 0) {
+    throw new Error(`“${variant.title}” is already on an order, so it can’t be deleted.`);
+  }
+  await prisma.productMedia.updateMany({
+    where: { variantId },
+    data: { variantId: null },
+  });
+  await prisma.productVariant.delete({ where: { id: variantId } });
 }
 
 export async function setProductStatus(id: string, status: ProductStatus) {

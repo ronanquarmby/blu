@@ -88,6 +88,77 @@ body {
   color: var(--blu-deep);
 }
 
+html[data-blu-cursor] body,
+html[data-blu-cursor] body * {
+  cursor: none !important;
+}
+
+html[data-blu-cursor] :is(
+  a[href],
+  button,
+  summary,
+  label,
+  select,
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  .cursor-pointer,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="range"]
+),
+html[data-blu-cursor] :is(
+  a[href],
+  button,
+  summary,
+  label,
+  select,
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  .cursor-pointer
+) * {
+  cursor: pointer !important;
+}
+
+html[data-blu-cursor] :is(button:disabled, [aria-disabled="true"], .cursor-not-allowed),
+html[data-blu-cursor] :is(button:disabled, [aria-disabled="true"], .cursor-not-allowed) * {
+  cursor: not-allowed !important;
+}
+
+html[data-blu-cursor] :is(
+  input:not([type]),
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"],
+  textarea,
+  [contenteditable="true"]
+) {
+  cursor: text !important;
+}
+
+html[data-blu-cursor] [data-blu-loupe],
+html[data-blu-cursor] [data-blu-loupe] *,
+html[data-blu-cursor] :is(a[href], button) [data-blu-loupe],
+html[data-blu-cursor] :is(a[href], button) [data-blu-loupe] * {
+  cursor: zoom-in !important;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,

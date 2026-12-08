@@ -100,6 +100,9 @@ export default async function AdminProductsPage({
               <tbody className="divide-y divide-[#e1e3e5]">
                 {products.map((p) => {
                   const variant = p.variants[0];
+                  const prices = p.variants.map((item) => item.priceMinor);
+                  const minPrice = prices.length ? Math.min(...prices) : null;
+                  const maxPrice = prices.length ? Math.max(...prices) : null;
                   const thumb = p.media[0]?.url ?? null;
                   const stock = p.variants.reduce(
                     (sum, v) => sum + v.inventory.reduce((s, i) => s + i.available, 0),
@@ -129,7 +132,9 @@ export default async function AdminProductsPage({
                           <span className="min-w-0">
                             <span className="block font-medium">{p.title}</span>
                             <span className="block text-xs text-[#6d7175] no-underline">
-                              {variant?.sku ?? p.handle}
+                              {p.variants.length > 1
+                                ? `${p.variants.length} variants`
+                                : (variant?.sku ?? p.handle)}
                             </span>
                           </span>
                         </Link>
@@ -149,7 +154,11 @@ export default async function AdminProductsPage({
                       </td>
                       <td className="py-3 tabular-nums">{stock}</td>
                       <td className="py-3 text-right tabular-nums">
-                        {variant ? formatMoney(variant.priceMinor) : "—"}
+                        {minPrice === null
+                          ? "—"
+                          : minPrice === maxPrice
+                            ? formatMoney(minPrice)
+                            : `${formatMoney(minPrice)} – ${formatMoney(maxPrice!)}`}
                       </td>
                       <td className="py-3 text-right">
                         <ProductListActions

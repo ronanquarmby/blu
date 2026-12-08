@@ -25,7 +25,7 @@ export function CartItem({ line }: { line: ValidatedCartLine }) {
         className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-white/40"
       >
         <PlaceholderMedia
-          src={product?.media.primary}
+          src={line.imageUrl || product?.media.primary}
           alt={line.productName}
         />
       </Link>

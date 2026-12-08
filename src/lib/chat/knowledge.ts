@@ -13,7 +13,7 @@ const waterFaqs = [
   },
   {
     q: "Is the Smart Tap included?",
-    a: "No. The Blu Smart Tap is an optional add-on for the Blu 4-in-1 only — it is not available with the Water Chiller.",
+    a: "No. The Blu Smart Tap is an optional add-on for the Blu 4-in-1 only — it is not available with the Water Chiller. It is fully digital and dispenses hot, cold, sparkling, and ambient water, and you can set the exact temperature for each. It can replace an existing kitchen tap.",
   },
   {
     q: "Can I add a 100G or 600G filter?",

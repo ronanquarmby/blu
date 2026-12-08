@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { zarFromMinor } from "@/lib/admin/money";
+import { useEffect, useState } from "react";
 
 type ProductFormProps = {
   mode: "create" | "edit";
@@ -17,16 +16,28 @@ type ProductFormProps = {
     family: string;
     seoTitle: string;
     seoDescription: string;
-    variant?: {
-      id?: string;
-      title: string;
-      sku: string;
-      priceMinor: number;
-      availableForSale: boolean;
-      inventoryAvailable: number;
-    };
+    variants?: VariantDraft[];
   };
 };
+
+type VariantDraft = {
+  id?: string;
+  title: string;
+  sku: string;
+  price: string;
+  inventoryAvailable: string;
+  availableForSale: boolean;
+};
+
+function blankVariant(): VariantDraft {
+  return {
+    title: "",
+    sku: "",
+    price: "0.00",
+    inventoryAvailable: "0",
+    availableForSale: true,
+  };
+}
 
 export function ProductForm({ mode, productId, initial }: ProductFormProps) {
   const router = useRouter();
@@ -42,15 +53,34 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
   const [family, setFamily] = useState(initial?.family ?? "");
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
-  const [sku, setSku] = useState(initial?.variant?.sku ?? "");
-  const [variantTitle, setVariantTitle] = useState(initial?.variant?.title ?? "Default");
-  const [price, setPrice] = useState(
-    initial?.variant ? zarFromMinor(initial.variant.priceMinor) : "0.00",
+  const [variants, setVariants] = useState<VariantDraft[]>(
+    initial?.variants?.length ? initial.variants : [blankVariant()],
   );
-  const [inventory, setInventory] = useState(String(initial?.variant?.inventoryAvailable ?? 0));
-  const [availableForSale, setAvailableForSale] = useState(
-    initial?.variant?.availableForSale ?? true,
-  );
+  const [removedVariantIds, setRemovedVariantIds] = useState<string[]>([]);
+
+  function updateVariant(index: number, patch: Partial<VariantDraft>) {
+    setVariants((current) =>
+      current.map((variant, itemIndex) => (itemIndex === index ? { ...variant, ...patch } : variant)),
+    );
+  }
+
+  useEffect(() => {
+    const incoming = initial?.variants;
+    if (!incoming?.length) return;
+    setVariants((current) => {
+      let changed = false;
+      const next = current.map((row) => {
+        if (row.id) return row;
+        const match = incoming.find(
+          (item) => item.id && item.sku.trim().toLowerCase() === row.sku.trim().toLowerCase(),
+        );
+        if (!match?.id) return row;
+        changed = true;
+        return { ...row, id: match.id };
+      });
+      return changed ? next : current;
+    });
+  }, [initial]);
 
   return (
     <form
@@ -59,6 +89,14 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
         e.preventDefault();
         setLoading(true);
         setError(null);
+        const skuKeys = variants.map((variant) => variant.sku.trim().toLowerCase()).filter(Boolean);
+        const duplicateSku = skuKeys.find((sku, index) => skuKeys.indexOf(sku) !== index);
+        if (duplicateSku) {
+          const label = variants.find((variant) => variant.sku.trim().toLowerCase() === duplicateSku)?.sku.trim();
+          setError(`SKU “${label}” is listed twice. Each finish needs its own SKU.`);
+          setLoading(false);
+          return;
+        }
         const payload = {
           title,
           handle: handle || undefined,
@@ -69,14 +107,11 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
           family,
           seoTitle,
           seoDescription,
-          variant: {
-            id: initial?.variant?.id,
-            title: variantTitle,
-            sku,
-            price,
-            inventoryAvailable: Number(inventory) || 0,
-            availableForSale,
-          },
+          variants: variants.map((variant) => ({
+            ...variant,
+            inventoryAvailable: Number(variant.inventoryAvailable) || 0,
+          })),
+          removedVariantIds,
         };
         const res = await fetch(
           mode === "create" ? "/api/admin/products" : `/api/admin/products/${productId}`,
@@ -91,6 +126,17 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
         if (!res.ok) {
           setError(data.error ?? "Save failed");
           return;
+        }
+        if (Array.isArray(data.product?.variants)) {
+          setVariants((current) =>
+            current.map((row) => {
+              const saved = data.product.variants.find(
+                (variant: { id: string; sku: string }) =>
+                  variant.sku.trim().toLowerCase() === row.sku.trim().toLowerCase(),
+              );
+              return saved ? { ...row, id: saved.id } : row;
+            }),
+          );
         }
         router.push(`/admin/products/${data.product.id}`);
         router.refresh();
@@ -157,36 +203,89 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#e1e3e5] bg-white p-4">
-        <h3 className="mb-3 text-sm font-semibold">Variant & inventory</h3>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <Field label="Variant title">
-            <input className={inputClass} value={variantTitle} onChange={(e) => setVariantTitle(e.target.value)} />
-          </Field>
-          <Field label="SKU">
-            <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} required />
-          </Field>
-          <Field label="Price (ZAR)">
-            <input className={inputClass} value={price} onChange={(e) => setPrice(e.target.value)} required />
-          </Field>
-          <Field label="Available stock">
-            <input
-              className={inputClass}
-              type="number"
-              min={0}
-              value={inventory}
-              onChange={(e) => setInventory(e.target.value)}
-            />
-          </Field>
+      <div className="space-y-3 rounded-xl border border-[#e1e3e5] bg-white p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold">Variants</h3>
+            <p className="mt-1 text-xs text-[#6d7175]">
+              One listing, several choices. Example: Blu Smart Tap in Black and Stainless Steel, each
+              with its own price. Assign photos to a variant in the images section above.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg border border-[#c9cccf] px-3 py-1.5 text-sm hover:bg-[#f6f6f7]"
+            onClick={() => setVariants((current) => [...current, blankVariant()])}
+          >
+            Add variant
+          </button>
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={availableForSale}
-            onChange={(e) => setAvailableForSale(e.target.checked)}
-          />
-          Available for sale
-        </label>
+        {variants.map((variant, index) => (
+          <div key={variant.id ?? `new-${index}`} className="rounded-lg border border-[#e1e3e5] p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#6d7175]">
+                Variant {index + 1}
+              </p>
+              {variants.length > 1 && (
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs text-red-700 hover:underline"
+                  onClick={() => {
+                    if (variant.id) setRemovedVariantIds((current) => [...current, variant.id!]);
+                    setVariants((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                  }}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+              <Field label="Name">
+                <input
+                  className={inputClass}
+                  value={variant.title}
+                  placeholder="Black"
+                  onChange={(e) => updateVariant(index, { title: e.target.value })}
+                  required
+                />
+              </Field>
+              <Field label="SKU">
+                <input
+                  className={inputClass}
+                  value={variant.sku}
+                  autoComplete="off"
+                  onChange={(e) => updateVariant(index, { sku: e.target.value })}
+                  required
+                />
+              </Field>
+              <Field label="Price (ZAR)">
+                <input
+                  className={inputClass}
+                  value={variant.price}
+                  onChange={(e) => updateVariant(index, { price: e.target.value })}
+                  required
+                />
+              </Field>
+              <Field label="Available stock">
+                <input
+                  className={inputClass}
+                  type="number"
+                  min={0}
+                  value={variant.inventoryAvailable}
+                  onChange={(e) => updateVariant(index, { inventoryAvailable: e.target.value })}
+                />
+              </Field>
+            </div>
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={variant.availableForSale}
+                onChange={(e) => updateVariant(index, { availableForSale: e.target.checked })}
+              />
+              Available for sale
+            </label>
+          </div>
+        ))}
       </div>
 
       {error && <p className="text-sm text-red-700">{error}</p>}

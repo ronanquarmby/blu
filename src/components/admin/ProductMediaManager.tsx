@@ -8,19 +8,25 @@ type MediaItem = {
   url: string;
   alt: string | null;
   position: number;
+  variantId: string | null;
 };
+
+type VariantOption = { id: string; title: string };
 
 export function ProductMediaManager({
   productId,
   initialMedia,
+  variants = [],
 }: {
   productId: string;
   initialMedia: MediaItem[];
+  variants?: VariantOption[];
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState(initialMedia);
   const [alt, setAlt] = useState("");
+  const [uploadVariantId, setUploadVariantId] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,6 +91,33 @@ export function ProductMediaManager({
     void persistOrder(next.map((item, index) => ({ ...item, position: index })));
   }
 
+  async function assignVariant(mediaId: string, variantId: string) {
+    setBusyId(mediaId);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/products/${productId}/media`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assign_variant",
+          mediaId,
+          variantId: variantId || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not assign image");
+        return;
+      }
+      if (Array.isArray(data.media)) setMedia(data.media);
+      router.refresh();
+    } catch {
+      setError("Could not assign image. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function runMediaAction(action: "make_primary" | "delete", mediaId: string) {
     setBusyId(mediaId);
     setError(null);
@@ -124,6 +157,7 @@ export function ProductMediaManager({
     const body = new FormData();
     for (const file of files) body.append("files", file);
     if (alt.trim()) body.append("alt", alt.trim());
+    if (uploadVariantId) body.append("variantId", uploadVariantId);
 
     try {
       const res = await fetch(`/api/admin/products/${productId}/media`, {
@@ -152,8 +186,8 @@ export function ProductMediaManager({
       <div className="mb-3">
         <h3 className="text-sm font-semibold">Product images</h3>
         <p className="text-xs text-[#6d7175]">
-          Upload as many images as you need. Drag cards to reorder — the first image is primary on
-          shop, product pages, and landings.
+          Upload as many images as you need. Assign each photo to a variant, such as Black or
+          Stainless Steel. Photos left on “All variants” show when a variant has no photos of its own.
         </p>
       </div>
 
@@ -233,6 +267,24 @@ export function ProductMediaManager({
                 </div>
                 <div className="space-y-2 p-2">
                   <p className="truncate text-xs text-[#6d7175]">{item.url}</p>
+                  {variants.length > 0 && (
+                    <label className="block text-xs text-[#6d7175]">
+                      Shows for
+                      <select
+                        className="mt-1 w-full cursor-pointer rounded border border-[#c9cccf] bg-white px-2 py-1 text-xs text-[#202223]"
+                        value={item.variantId ?? ""}
+                        disabled={busyId === item.id}
+                        onChange={(e) => void assignVariant(item.id, e.target.value)}
+                      >
+                        <option value="">All variants</option>
+                        {variants.map((variant) => (
+                          <option key={variant.id} value={variant.id}>
+                            {variant.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {index !== 0 && (
                       <button
@@ -300,6 +352,23 @@ export function ProductMediaManager({
               Or drag and drop. Select multiple files at once.
             </span>
           </button>
+          {variants.length > 0 && (
+            <label className="block text-xs text-[#6d7175]">
+              Add new images to
+              <select
+                className="mt-1 w-full cursor-pointer rounded border border-[#c9cccf] bg-white px-2 py-1.5 text-sm text-[#202223]"
+                value={uploadVariantId}
+                onChange={(event) => setUploadVariantId(event.target.value)}
+              >
+                <option value="">All variants</option>
+                {variants.map((variant) => (
+                  <option key={variant.id} value={variant.id}>
+                    {variant.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <input
             className="w-full rounded-lg border border-[#c9cccf] px-3 py-2 text-sm"
             placeholder="Optional alt text for new uploads"
@@ -321,6 +390,7 @@ export function ProductMediaManager({
             const body = new FormData();
             body.append("url", url.trim());
             if (alt.trim()) body.append("alt", alt.trim());
+    if (uploadVariantId) body.append("variantId", uploadVariantId);
             const res = await fetch(`/api/admin/products/${productId}/media`, {
               method: "POST",
               body,

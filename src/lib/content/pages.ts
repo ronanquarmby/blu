@@ -66,7 +66,7 @@ export const pageContent = {
       {
         question: "Is the Smart Tap included with water systems?",
         answer:
-          "No. The Blu Smart Tap is an optional add-on for compatible water systems.",
+          "No. The Blu Smart Tap is an optional add-on for the Blu 4-in-1 only. It is not included, and it is not used with the Water Chiller.",
       },
       {
         question: "Do you ship across South Africa?",

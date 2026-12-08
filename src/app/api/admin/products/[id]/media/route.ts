@@ -25,7 +25,13 @@ async function nextPosition(productId: string) {
   return (max._max.position ?? -1) + 1;
 }
 
-async function saveUploadedFile(productId: string, file: File, alt: string, position: number) {
+async function saveUploadedFile(
+  productId: string,
+  file: File,
+  alt: string,
+  position: number,
+  variantId?: string | null,
+) {
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(file.name || "").toLowerCase() || ".jpg";
   if (!ALLOWED.has(ext)) {
@@ -44,6 +50,7 @@ async function saveUploadedFile(productId: string, file: File, alt: string, posi
       url,
       alt,
       position,
+      variantId: variantId || null,
     },
   });
 }
@@ -72,19 +79,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const target = all.find((m) => m.id === mediaId);
       if (!target) return NextResponse.json({ error: "Image not found" }, { status: 404 });
 
-      const reordered = [target, ...all.filter((m) => m.id !== mediaId)];
+      const group = all.filter((item) => item.variantId === target.variantId);
+      const positions = group.map((item) => item.position).sort((a, b) => a - b);
+      const reordered = [target, ...group.filter((item) => item.id !== mediaId)];
       await prisma.$transaction(async (tx) => {
-        // Bump positions first to avoid collisions, then set final order
         for (let i = 0; i < reordered.length; i++) {
           await tx.productMedia.update({
             where: { id: reordered[i].id },
-            data: { position: i + 1000 },
+            data: { position: positions[i] + 1000 },
           });
         }
         for (let i = 0; i < reordered.length; i++) {
           await tx.productMedia.update({
             where: { id: reordered[i].id },
-            data: { position: i },
+            data: { position: positions[i] },
           });
         }
       });
@@ -129,6 +137,26 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         orderBy: { position: "asc" },
       });
       return NextResponse.json({ ok: true, media: mediaList });
+    }
+
+    if (body.action === "assign_variant") {
+      if (!mediaId) return NextResponse.json({ error: "mediaId required" }, { status: 400 });
+      const variantId = body.variantId ? String(body.variantId) : null;
+      if (variantId) {
+        const variant = await prisma.productVariant.findFirst({
+          where: { id: variantId, productId: id },
+        });
+        if (!variant) return NextResponse.json({ error: "Variant not found" }, { status: 404 });
+      }
+      await prisma.productMedia.updateMany({
+        where: { id: mediaId, productId: id },
+        data: { variantId },
+      });
+      const media = await prisma.productMedia.findMany({
+        where: { productId: id },
+        orderBy: { position: "asc" },
+      });
+      return NextResponse.json({ ok: true, media });
     }
 
     if (body.action === "reorder") {
@@ -179,6 +207,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const form = await request.formData();
   const alt = String(form.get("alt") ?? product.title);
   const urlField = form.get("url");
+  const requestedVariant = String(form.get("variantId") ?? "");
+  const variantId = requestedVariant
+    ? (
+        await prisma.productVariant.findFirst({
+          where: { id: requestedVariant, productId: id },
+          select: { id: true },
+        })
+      )?.id ?? null
+    : null;
 
   if (typeof urlField === "string" && urlField.trim()) {
     const created = await prisma.productMedia.create({
@@ -187,6 +224,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         url: urlField.trim(),
         alt,
         position: await nextPosition(id),
+        variantId,
       },
     });
     return NextResponse.json({ media: created, mediaList: [created] }, { status: 201 });
@@ -204,7 +242,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     let position = await nextPosition(id);
     const mediaList = [];
     for (const file of files) {
-      mediaList.push(await saveUploadedFile(id, file, alt || product.title, position));
+      mediaList.push(await saveUploadedFile(id, file, alt || product.title, position, variantId));
       position += 1;
     }
     return NextResponse.json({ media: mediaList[0], mediaList }, { status: 201 });

@@ -14,9 +14,11 @@ import { StickyPurchaseBar } from "./StickyPurchaseBar";
 export function WaterSystemsLanding({
   products,
   addonProducts,
+  kitProducts,
 }: {
   products: Product[];
   addonProducts: Product[];
+  kitProducts: Product[];
 }) {
   return (
     <div className="bg-white">
@@ -25,7 +27,11 @@ export function WaterSystemsLanding({
       <WaterExperiences />
       <ProductReveal />
       <BetterWay />
-      <ProductSelector products={products} addonProducts={addonProducts} />
+      <ProductSelector
+        products={products}
+        addonProducts={addonProducts}
+        kitProducts={kitProducts}
+      />
       <WaterFAQ />
       <FinalCTA />
       <StickyPurchaseBar />

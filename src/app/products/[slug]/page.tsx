@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FAQAccordion } from "@/components/content/FAQAccordion";
 import { ProductCard } from "@/components/commerce/ProductCard";
-import { ProductGallery } from "@/components/commerce/ProductGallery";
-import { ProductPurchasePanel } from "@/components/commerce/ProductPurchasePanel";
+import { ProductVariantSection } from "@/components/commerce/ProductVariantSection";
+import { ProductCursorMark } from "@/components/cursor/ProductCursor";
+import { cursorForCategory } from "@/lib/cursor/kind";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionContainer } from "@/components/ui/SectionContainer";
@@ -85,17 +86,13 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="bg-[#F4F7FA] pb-24 pt-36 md:pb-28 md:pt-44">
+      <ProductCursorMark kind={cursorForCategory(product.category)} />
       <JsonLd data={productGraph(product)} />
 
       <SectionContainer wide>
         <div className="mx-auto max-w-6xl">
           <Breadcrumbs items={productCrumbs(product)} />
-          <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16 xl:gap-20">
-            <ProductGallery images={product.media.gallery} productName={product.name} />
-            <div className="flex h-full flex-col justify-start lg:pt-1">
-              <ProductPurchasePanel product={product} compatibleAddons={addons} />
-            </div>
-          </div>
+          <ProductVariantSection product={product} compatibleAddons={addons} />
         </div>
       </SectionContainer>
 

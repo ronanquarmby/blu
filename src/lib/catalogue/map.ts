@@ -25,7 +25,27 @@ export function mapDbProductToStorefront(product: DbProductFull): Product {
   const mediaSorted = [...product.media].sort((a, b) => a.position - b.position);
   const content = (product.content ?? {}) as ProductContent;
 
-  const galleryUrls = mediaSorted.map((m) => m.url).filter(Boolean);
+  const sharedUrls = mediaSorted.filter((item) => !item.variantId).map((item) => item.url).filter(Boolean);
+  const choices = product.variants.map((item) => {
+    const own = mediaSorted
+      .filter((media) => media.variantId === item.id)
+      .map((media) => media.url)
+      .filter(Boolean);
+    return {
+      id: item.id,
+      title: item.title,
+      sku: item.sku,
+      priceMinor: item.priceMinor,
+      compareAtPriceMinor: item.compareAtMinor,
+      available: item.availableForSale,
+      images: own.length > 0 ? own : sharedUrls,
+    };
+  });
+  const galleryUrls = choices[0]?.images.length
+    ? choices[0].images
+    : sharedUrls.length
+      ? sharedUrls
+      : mediaSorted.map((item) => item.url).filter(Boolean);
   const primaryUrl = galleryUrls[0] ?? "";
 
   const available =
@@ -40,7 +60,11 @@ export function mapDbProductToStorefront(product: DbProductFull): Product {
     slug: product.handle,
     sku: variant?.sku ?? product.handle.toUpperCase(),
     name: product.title,
-    shortName: variant?.title ?? product.title,
+    shortName:
+      content.shortName ||
+      (product.variants.length > 1 ? product.title : variant?.title) ||
+      product.title,
+    variants: choices,
     category: asCategory(product.category),
     family: product.family ?? product.title,
     description: product.description,

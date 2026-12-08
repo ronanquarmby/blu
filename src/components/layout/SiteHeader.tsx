@@ -29,6 +29,7 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [onLight, setOnLight] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -37,12 +38,53 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (tone !== "overlay") {
+      setOnLight(false);
+      return;
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const header = document.querySelector("header");
+      if (!header) return;
+      const bottom = header.getBoundingClientRect().bottom;
+      const y = Math.min(Math.max(bottom * 0.45, 8), window.innerHeight - 1);
+      const xs = [0.2, 0.5, 0.8].map((part) => window.innerWidth * part);
+      let lightHits = 0;
+      let seen = 0;
+      for (const x of xs) {
+        const node = document.elementsFromPoint(x, y).find((el) => !el.closest("header"));
+        if (!node) continue;
+        seen += 1;
+        if (surfaceTone(node) === "light") lightHits += 1;
+      }
+      const next = seen > 0 && lightHits > seen / 2;
+      setOnLight((current) => (current === next ? current : next));
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [tone]);
+
   // Overlay routes (homepage / lifestyle): white chrome over dark imagery.
+  // On a light slide the same chrome sits on a darker glass so it stays readable.
   // Solid/auto (shop & light pages): dark logo + blu text.
-  // Unscrolled: transparent (page background shows through, no divider line).
-  // Scrolled: soft glass + border. Mobile menu forces dark chrome on white.
-  const frosted = scrolled || mobileOpen;
+  // Unscrolled on a dark slide: transparent. Mobile menu forces dark chrome on white.
   const light = !mobileOpen && tone === "overlay";
+  const darkened = light && onLight;
+  const frosted = scrolled || mobileOpen || darkened;
   const iconCls = light
     ? "cursor-pointer text-white/90 hover:bg-white/10 hover:text-white"
     : "cursor-pointer text-blu-deep/80 hover:bg-blu-deep/5 hover:text-blu-deep";
@@ -60,10 +102,12 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color] duration-300 ${
+        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,box-shadow] duration-300 ${
           frosted
             ? light
-              ? "border-b border-white/10 bg-white/15 backdrop-blur-sm"
+              ? darkened
+                ? "border-b border-white/15 bg-[#022534]/70 shadow-[0_10px_30px_rgba(2,37,52,0.16)] backdrop-blur-md"
+                : "border-b border-white/10 bg-white/15 backdrop-blur-sm"
               : mobileOpen
                 ? "border-b border-blu-deep/10 bg-white"
                 : "border-b border-blu-deep/10 bg-white/55 backdrop-blur-sm"
@@ -75,7 +119,7 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
             <Logo variant={light ? "light" : "dark"} size="md" />
           </div>
 
-          <PrimaryNav light={light} />
+          <PrimaryNav light={light} onLight={darkened} />
 
           <div className="flex items-center justify-self-end gap-3 md:gap-3">
             <button
@@ -135,6 +179,48 @@ export function SiteHeader({ tone = "auto" }: { tone?: "auto" | "solid" | "overl
       <SiteSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
+}
+
+function surfaceTone(node: Element): "light" | "dark" {
+  const marked = node.closest("[data-nav-tone]");
+  if (marked instanceof HTMLElement) {
+    if (marked.dataset.navTone === "light") return "light";
+    if (marked.dataset.navTone === "dark") return "dark";
+  }
+
+  if (node instanceof HTMLImageElement || node instanceof HTMLVideoElement) {
+    const rect = node.getBoundingClientRect();
+    if (rect.width > window.innerWidth * 0.65) return "dark";
+  }
+
+  let current: HTMLElement | null = node instanceof HTMLElement ? node : null;
+  while (current && current !== document.documentElement) {
+    if (current.closest("header")) break;
+    const skipFill = current.matches("a, button, input, select, textarea");
+    const bg = skipFill ? null : parseColor(getComputedStyle(current).backgroundColor);
+    if (bg && bg.a >= 0.5) return luminance(bg) >= 0.55 ? "light" : "dark";
+    current = current.parentElement;
+  }
+  return "dark";
+}
+
+function parseColor(input: string) {
+  const match = input.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/);
+  if (!match) return null;
+  return {
+    r: Number(match[1]),
+    g: Number(match[2]),
+    b: Number(match[3]),
+    a: match[4] === undefined ? 1 : Number(match[4]),
+  };
+}
+
+function luminance(color: { r: number; g: number; b: number }) {
+  const channel = (value: number) => {
+    const unit = value / 255;
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
 }
 
 function SearchIcon() {

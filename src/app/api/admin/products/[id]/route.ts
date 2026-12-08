@@ -5,10 +5,11 @@ import { parseZarToMinor } from "@/lib/admin/money";
 import { invalidateCatalogue } from "@/lib/catalogue";
 import {
   deleteProduct,
+  deleteVariant,
   getProductById,
   setProductStatus,
+  syncProductVariants,
   updateProduct,
-  upsertVariant,
 } from "@/lib/products/service";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -65,23 +66,46 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       seoDescription: body.seoDescription,
     });
 
-    if (body.variant?.sku) {
-      await upsertVariant(id, {
-        id: body.variant.id,
-        title: body.variant.title ?? "Default",
-        sku: String(body.variant.sku).trim(),
-        priceMinor: parseZarToMinor(String(body.variant.price ?? "0")),
-        availableForSale: Boolean(body.variant.availableForSale),
-        inventoryAvailable: Number(body.variant.inventoryAvailable) || 0,
-      });
+    const variantRows: {
+      id?: string;
+      title?: string;
+      sku?: string;
+      price?: string | number;
+      availableForSale?: boolean;
+      inventoryAvailable?: number | string;
+    }[] = Array.isArray(body.variants) ? body.variants : body.variant?.sku ? [body.variant] : [];
+
+    await syncProductVariants(
+      id,
+      variantRows
+        .filter((variant) => variant?.sku)
+        .map((variant) => ({
+          id: variant.id || undefined,
+          title: variant.title || "Default",
+          sku: String(variant.sku),
+          priceMinor: parseZarToMinor(String(variant.price ?? "0")),
+          availableForSale: Boolean(variant.availableForSale),
+          inventoryAvailable: Number(variant.inventoryAvailable) || 0,
+        })),
+    );
+
+    if (Array.isArray(body.removedVariantIds)) {
+      for (const variantId of body.removedVariantIds) {
+        await deleteVariant(id, String(variantId));
+      }
     }
 
     const fresh = await getProductById(id);
     invalidateCatalogue();
     return NextResponse.json({ product: fresh ?? product });
   } catch (e) {
+    const message = e instanceof Error ? e.message : "Failed to update product";
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Failed to update product" },
+      {
+        error: message.includes("Unique constraint failed")
+          ? "That SKU is already used. Each finish needs its own SKU."
+          : message,
+      },
       { status: 400 },
     );
   }

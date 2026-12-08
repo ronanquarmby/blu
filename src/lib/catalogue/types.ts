@@ -21,6 +21,8 @@ export type ProductContent = {
     ambient?: boolean;
     capacityLitres?: number | null;
   };
+  /** Short label used in add-ons and comparison chips. Finish names live on variants. */
+  shortName?: string;
   /** Stable storefront ids (legacyId) for add-ons / related */
   compatibleAddons?: CompatibleAddon[];
   relatedProductIds?: string[];

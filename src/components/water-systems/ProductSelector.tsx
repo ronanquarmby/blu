@@ -1,58 +1,49 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { TextReveal } from "@/lib/rde";
 import { formatMoney, storeConfig } from "@/lib/config/store";
 import { resolveMediaSrc } from "@/lib/media/resolve";
+import { waterPackageDeals, type WaterPackageDeal } from "@/lib/water/packages";
 import type { Product } from "@/lib/types/product";
 import { useCart } from "@/components/cart/CartProvider";
 import { AddOnSelector } from "@/components/commerce/AddOnSelector";
 import { QuantitySelector } from "@/components/commerce/QuantitySelector";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
+const waterModes = [
+  ["boiling", "Boiling"],
+  ["cold", "Ice-cold"],
+  ["sparkling", "Sparkling"],
+  ["ambient", "Ambient"],
+] as const;
+
+function listedPrice(priceMinor: number) {
+  if (priceMinor <= 0) return "Price to be confirmed";
+  return `${formatMoney(priceMinor)}${storeConfig.pricesArePlaceholder ? "*" : ""}`;
+}
+
 export function ProductSelector({
   products,
   addonProducts,
+  kitProducts,
 }: {
   products: Product[];
   addonProducts: Product[];
+  kitProducts: Product[];
 }) {
-  const router = useRouter();
-  const { addItem, openDrawer } = useCart();
-  const [selectedId, setSelectedId] = useState(products[0]?.id ?? "");
-  const [quantity, setQuantity] = useState(1);
-  const [addonIds, setAddonIds] = useState<string[]>([]);
-
-  const selected = products.find((p) => p.id === selectedId) ?? products[0];
-  const imageSrc = selected ? resolveMediaSrc(selected.media.primary) : null;
-  const unavailable = selected?.availability !== "available";
-
-  const allowedAddonIds = useMemo(
-    () => new Set((selected?.compatibleAddons ?? []).map((a) => a.productId)),
-    [selected],
-  );
-
-  const availableAddons = useMemo(
-    () => addonProducts.filter((p) => allowedAddonIds.has(p.id)),
-    [addonProducts, allowedAddonIds],
-  );
-
-  const smartTapAddon = availableAddons.find((p) => p.id === "blu-smart-faucet") ?? null;
-  const filterAddons = availableAddons.filter((p) => p.category === "filters");
-
-  const total = useMemo(() => {
-    if (!selected) return 0;
-    const addonsTotal = availableAddons
-      .filter((p) => addonIds.includes(p.id))
-      .reduce((sum, p) => sum + p.priceMinor * quantity, 0);
-    return selected.priceMinor * quantity + addonsTotal;
-  }, [selected, availableAddons, addonIds, quantity]);
-
-  if (!selected) return null;
+  const cards = waterPackageDeals
+    .map((deal) => ({
+      deal,
+      product: products.find((product) => product.id === deal.productId),
+    }))
+    .filter((card): card is { deal: WaterPackageDeal; product: Product } => Boolean(card.product));
 
   return (
-    <section id="choose" className="scroll-mt-28 bg-[#F4F7FA] py-20 md:py-28">
+    <section id="choose" className="scroll-mt-28 bg-[#F4F7FA] py-12 md:py-16">
       <div className="blu-container-wide">
         <div className="max-w-2xl">
           <TextReveal>
@@ -61,283 +52,342 @@ export function ProductSelector({
             </p>
           </TextReveal>
           <TextReveal delay={0.06}>
-            <h2 className="mt-4 font-display text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-blu-deep">
+            <h2 className="mt-3 font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-blu-deep">
               Find your perfect Blu.
             </h2>
           </TextReveal>
           <TextReveal delay={0.1}>
-            <p className="mt-5 max-w-[42ch] text-base text-blu-muted md:text-lg">
-              Two thoughtfully designed systems. One better everyday experience.
+            <p className="mt-3 max-w-[46ch] text-sm text-blu-muted md:text-base">
+              Three under-sink systems. Take the package, or build your own at the regular price.
             </p>
           </TextReveal>
         </div>
 
-        <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-2 lg:gap-6">
-          <div className="flex min-w-0 flex-col gap-5">
-            <div
-              role="radiogroup"
-              aria-label="Choose your Blu water system"
-              className="grid flex-1 gap-4"
-            >
-              {products.map((product) => {
-                const selectedCard = product.id === selected.id;
-                const cardSrc = resolveMediaSrc(product.media.primary);
-                return (
-                  <button
-                    key={product.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selectedCard}
-                    className={`flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left transition-colors sm:gap-4 sm:p-4 ${
-                      selectedCard
-                        ? "border-blu-deep bg-white shadow-sm"
-                        : "border-blu-deep/10 bg-white/70 hover:border-blu-deep/30"
-                    }`}
-                    onClick={() => {
-                      setSelectedId(product.id);
-                      setAddonIds([]);
-                    }}
-                  >
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#edf3f7] sm:h-20 sm:w-20">
-                      {cardSrc ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={cardSrc}
-                          alt={product.name}
-                          className="absolute inset-0 h-full w-full object-contain p-2"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center px-2 text-center">
-                          <p className="font-display text-sm leading-tight text-blu-deep">
-                            {product.shortName}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-display text-base font-semibold leading-snug text-blu-deep sm:text-lg">
-                          {product.name}
-                        </h3>
-                        <span
-                          className={`mt-1 inline-flex h-5 w-5 shrink-0 rounded-full border ${
-                            selectedCard ? "border-blu-deep bg-blu-deep" : "border-blu-deep/30"
-                          }`}
-                          aria-hidden
-                        />
-                      </div>
-                      <p className="mt-0.5 text-sm tabular-nums text-blu-deep sm:text-base">
-                        {formatMoney(product.priceMinor)}
-                        {storeConfig.pricesArePlaceholder ? "*" : ""}
-                      </p>
-                      <ul className="mt-2 flex flex-wrap gap-1">
-                        {product.features
-                          .filter((f) =>
-                            ["boiling", "cold", "sparkling", "ambient"].includes(f.id),
-                          )
-                          .map((f) => (
-                            <li
-                              key={f.id}
-                              className="rounded-full bg-[#edf3f7] px-2.5 py-1 text-xs text-blu-deep"
-                            >
-                              {f.label.replace(" water", "")}
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-blu-deep/10 bg-white">
-              <table className="min-w-full text-left text-sm">
-                <thead className="bg-[#edf3f7] text-blu-deep">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Compare</th>
-                    {products.map((p) => (
-                      <th key={p.id} className="px-4 py-3 font-medium">
-                        {p.shortName}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-blu-muted">
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Boiling</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-boil`} className="px-4 py-2.5">
-                        {p.capabilities?.boiling ? "Yes" : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Ice-cold</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-cold`} className="px-4 py-2.5">
-                        {p.capabilities?.cold ? "Yes" : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Sparkling</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-spark`} className="px-4 py-2.5">
-                        {p.capabilities?.sparkling ? "Yes" : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Ambient</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-ambient`} className="px-4 py-2.5">
-                        {p.capabilities?.ambient ? "Yes" : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Capacity</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-cap`} className="px-4 py-2.5">
-                        {p.capabilities?.capacityLitres
-                          ? `${p.capabilities.capacityLitres}L`
-                          : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Installation</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-install`} className="px-4 py-2.5">
-                        Under-sink
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-t border-blu-deep/10">
-                    <td className="px-4 py-2.5 text-blu-deep">Dimensions</td>
-                    {products.map((p) => (
-                      <td key={`${p.id}-dim`} className="px-4 py-2.5">
-                        To be confirmed
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="flex h-full flex-col rounded-2xl border border-blu-deep/10 bg-white p-3 sm:p-4">
-            <div className="flex items-start gap-3">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#edf3f7] sm:h-20 sm:w-20">
-                {imageSrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={imageSrc}
-                    alt={selected.name}
-                    className="absolute inset-0 h-full w-full object-contain p-1.5"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center px-1 text-center text-[9px] text-blu-muted">
-                    Pending
-                  </div>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[0.6rem] uppercase tracking-[0.14em] text-blu-muted">
-                  {selected.sku}
-                </p>
-                <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug text-blu-deep sm:text-xl">
-                  {selected.name}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-xs leading-snug text-blu-muted">
-                  {selected.shortDescription}
-                </p>
-                <p className="mt-1.5 text-base tabular-nums text-blu-deep sm:text-lg">
-                  {formatMoney(selected.priceMinor)}
-                  {storeConfig.pricesArePlaceholder ? "*" : ""}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {selected.specs
-                .filter((s) => !s.pending)
-                .slice(0, 4)
-                .map((spec) => (
-                  <span
-                    key={spec.label}
-                    className="rounded-full bg-[#edf3f7] px-2 py-0.5 text-[0.65rem] text-blu-deep"
-                  >
-                    <span className="text-blu-muted">{spec.label}: </span>
-                    {spec.value}
-                  </span>
-                ))}
-            </div>
-
-            <div className="mt-3 space-y-3 border-t border-blu-deep/10 pt-3">
-              {smartTapAddon ? (
-                <AddOnSelector
-                  title="Add Smart Tap"
-                  description="4-in-1 only · optional countertop tap"
-                  addons={[smartTapAddon]}
-                  selectedIds={addonIds}
-                  onChange={setAddonIds}
-                />
-              ) : null}
-
-              {filterAddons.length > 0 ? (
-                <AddOnSelector
-                  title="Add RO filter"
-                  description="Pick one · starter cartridges included"
-                  addons={filterAddons}
-                  selectedIds={addonIds}
-                  onChange={setAddonIds}
-                  exclusive
-                />
-              ) : null}
-            </div>
-
-            <div className="mt-auto space-y-2.5 border-t border-blu-deep/10 pt-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <QuantitySelector value={quantity} onChange={setQuantity} />
-                <p className="text-sm font-medium tabular-nums text-blu-deep">
-                  Total {formatMoney(total)}
-                  {storeConfig.pricesArePlaceholder ? "*" : ""}
-                </p>
-              </div>
-              {storeConfig.pricesArePlaceholder ? (
-                <p className="text-[0.6rem] text-blu-muted">
-                  * Draft placeholder pricing pending confirmation.
-                </p>
-              ) : null}
-              <div className="grid grid-cols-2 gap-2">
-                <PrimaryButton
-                  size="sm"
-                  disabled={unavailable}
-                  onClick={() => {
-                    addItem({ productId: selected.id, quantity, addonIds });
-                    openDrawer();
-                  }}
-                >
-                  Add to cart
-                </PrimaryButton>
-                <PrimaryButton
-                  size="sm"
-                  variant="secondary"
-                  disabled={unavailable}
-                  onClick={() => {
-                    addItem({ productId: selected.id, quantity, addonIds });
-                    router.push("/checkout");
-                  }}
-                >
-                  Buy now
-                </PrimaryButton>
-              </div>
-            </div>
-          </div>
+        <div className="mt-8 grid grid-cols-1 gap-5">
+          {cards.map(({ deal, product }, index) => (
+            <PackageCard
+              key={deal.id}
+              index={index}
+              deal={deal}
+              product={product}
+              addonProducts={addonProducts}
+              kitProducts={kitProducts}
+            />
+          ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function PackageCard({
+  deal,
+  product,
+  addonProducts,
+  kitProducts,
+  index,
+}: {
+  deal: WaterPackageDeal;
+  product: Product;
+  addonProducts: Product[];
+  kitProducts: Product[];
+  index: number;
+}) {
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const { addItem } = useCart();
+  const [building, setBuilding] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [addonIds, setAddonIds] = useState<string[]>([]);
+
+  const imageSrc = resolveMediaSrc(product.media.primary);
+  const packageReady = deal.priceMinor != null && deal.priceMinor > 0;
+  const systemReady = product.availability === "available" && product.priceMinor > 0;
+  const canBuy = packageReady || systemReady;
+  const chargeMinor = packageReady ? (deal.priceMinor ?? 0) : product.priceMinor;
+
+  const allowedAddonIds = useMemo(
+    () => new Set(product.compatibleAddons.map((addon) => addon.productId)),
+    [product],
+  );
+  const availableAddons = useMemo(
+    () => addonProducts.filter((addon) => allowedAddonIds.has(addon.id)),
+    [addonProducts, allowedAddonIds],
+  );
+  const smartTap = availableAddons.find((addon) => addon.id === "blu-smart-faucet") ?? null;
+  const filters = availableAddons.filter((addon) => addon.category === "filters");
+
+  const buildTotal = useMemo(() => {
+    const addonsTotal = availableAddons
+      .filter((addon) => addonIds.includes(addon.id))
+      .reduce((sum, addon) => sum + addon.priceMinor * quantity, 0);
+    return product.priceMinor * quantity + addonsTotal;
+  }, [product.priceMinor, availableAddons, addonIds, quantity]);
+
+  function addPackage(checkout: boolean) {
+    if (!canBuy) return;
+    if (packageReady) {
+      addItem({ productId: product.id, quantity: 1, bundleId: deal.id });
+    } else {
+      addItem({ productId: product.id, quantity: 1 });
+    }
+    if (checkout) router.push("/checkout");
+  }
+
+  function addBuild(checkout: boolean) {
+    if (!systemReady) return;
+    addItem({ productId: product.id, quantity, addonIds });
+    if (checkout) router.push("/checkout");
+  }
+
+  return (
+    <motion.article
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      transition={{ type: "spring", stiffness: 320, damping: 28, delay: index * 0.06 }}
+      className="group relative overflow-hidden rounded-3xl border border-blu-deep/10 bg-white p-5 shadow-[0_16px_40px_rgba(2,37,52,0.06)] sm:p-6"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-blu-teal/10 blur-3xl"
+      />
+      {!reduceMotion ? (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-0 group-hover:opacity-100"
+          animate={{ x: ["0%", "520%"] }}
+          transition={{ duration: 1.15, repeat: Infinity, repeatDelay: 2.8, ease: [0.22, 1, 0.36, 1] }}
+        />
+      ) : null}
+
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-8">
+        <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#e7f2f6] to-[#f7fbfd] sm:h-44 lg:h-48 lg:w-60">
+          {imageSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageSrc}
+              alt={product.name}
+              className="absolute inset-0 h-full w-full object-contain p-5 transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center px-4 text-center text-sm text-blu-muted">
+              Image to follow
+            </div>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <motion.span
+              className="inline-flex items-center rounded-full bg-[#f4b942] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#022534]"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : { boxShadow: ["0 0 0 0 rgba(244,185,66,0.55)", "0 0 0 8px rgba(244,185,66,0)"] }
+              }
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+            >
+              Special deal
+            </motion.span>
+            <span className="rounded-full bg-blu-teal/10 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-blu-teal">
+              Combo
+            </span>
+          </div>
+          <h3 className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-blu-deep md:text-[1.75rem]">
+            {product.name}
+          </h3>
+          <p className="mt-2 max-w-[48ch] text-base leading-snug text-blu-muted">
+            {product.shortDescription}
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {waterModes
+              .filter(([key]) => product.capabilities?.[key])
+              .map(([key, label]) => (
+                <li
+                  key={key}
+                  className="rounded-full bg-[#edf3f7] px-3 py-1 text-xs font-medium text-blu-deep"
+                >
+                  {label}
+                </li>
+              ))}
+          </ul>
+          <ul className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
+            {deal.includes.map((piece) => (
+              <ComboPiece
+                key={piece.id}
+                label={piece.label}
+                products={piece.productIds
+                  .map((id) => kitProducts.find((item) => item.id === id) ?? (id === product.id ? product : undefined))
+                  .filter((item): item is Product => Boolean(item))}
+              />
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex w-full shrink-0 flex-col gap-3 rounded-2xl bg-[#f4f8fb] p-4 lg:w-72">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-blu-teal">
+            {packageReady ? "Combo price" : canBuy || product.priceMinor > 0 ? "System price" : "Package price"}
+          </p>
+          <p className="font-display text-3xl font-semibold tabular-nums leading-none tracking-[-0.03em] text-blu-deep">
+            {canBuy
+              ? listedPrice(chargeMinor)
+              : product.priceMinor > 0
+                ? listedPrice(product.priceMinor)
+                : "Price to be confirmed"}
+          </p>
+          <p className="text-sm leading-snug text-blu-muted">
+            {packageReady
+              ? "One price for the full combo."
+              : canBuy
+                ? "Combo price still to be confirmed. Add to cart buys the system at its listed price."
+                : product.priceMinor > 0
+                  ? "Ordering opens when this system is available."
+                  : "This combo opens for orders once its price is confirmed."}
+          </p>
+          <PrimaryButton
+            size="lg"
+            className="w-full cursor-pointer shadow-[0_12px_28px_rgba(8,84,108,0.32)]"
+            disabled={!canBuy}
+            onClick={() => addPackage(false)}
+          >
+            Add to cart
+          </PrimaryButton>
+          <PrimaryButton
+            size="lg"
+            variant="secondary"
+            className="w-full cursor-pointer bg-white"
+            disabled={!canBuy}
+            onClick={() => addPackage(true)}
+          >
+            Buy now
+          </PrimaryButton>
+          <button
+            type="button"
+            className="cursor-pointer self-center text-sm font-medium text-blu-teal underline-offset-4 hover:underline"
+            aria-expanded={building}
+            onClick={() => setBuilding((open) => !open)}
+          >
+            {building ? "Hide build my own" : "Build my own"}
+          </button>
+        </div>
+      </div>
+
+      {building ? (
+        <div className="mt-3 space-y-3 border-t border-blu-deep/10 pt-3">
+          <p className="text-xs leading-relaxed text-blu-muted">
+            Full price for each piece you add. The package discount does not apply.
+          </p>
+          {smartTap ? (
+            <AddOnSelector
+              title="Smart Tap"
+              description="Optional. Charged at the tap price."
+              addons={[smartTap]}
+              selectedIds={addonIds}
+              onChange={setAddonIds}
+            />
+          ) : null}
+          {filters.length > 0 ? (
+            <AddOnSelector
+              title="RO filter"
+              description="Pick one. Starter cartridges come with the filter."
+              addons={filters}
+              selectedIds={addonIds}
+              onChange={setAddonIds}
+              exclusive
+            />
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <QuantitySelector value={quantity} onChange={setQuantity} />
+            <p className="text-sm font-medium tabular-nums text-blu-deep">
+              {product.priceMinor > 0 ? listedPrice(buildTotal) : "Price to be confirmed"}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <PrimaryButton size="sm" disabled={!systemReady} onClick={() => addBuild(false)}>
+              Add to cart
+            </PrimaryButton>
+            <PrimaryButton
+              size="sm"
+              variant="secondary"
+              disabled={!systemReady}
+              onClick={() => addBuild(true)}
+            >
+              Buy now
+            </PrimaryButton>
+          </div>
+          {!systemReady ? (
+            <p className="text-xs text-blu-muted">This system’s own price is still to be confirmed.</p>
+          ) : null}
+        </div>
+      ) : null}
+    </motion.article>
+  );
+}
+
+function ComboPiece({ label, products }: { label: string; products: Product[] }) {
+  const columns =
+    products.length >= 3 ? "grid-cols-3" : products.length === 2 ? "grid-cols-2" : "grid-cols-1";
+
+  return (
+    <li className="rounded-2xl border border-blu-deep/10 bg-gradient-to-b from-white to-[#eef5f8] p-2">
+      <p className="px-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-blu-teal">
+        {label}
+      </p>
+      {products.length === 0 ? (
+        <p className="mt-3 px-1 pb-2 text-xs text-blu-muted">Image to follow</p>
+      ) : (
+        <div className={`mt-2 grid gap-1.5 ${columns}`}>
+          {products.map((item) => {
+            const src = resolveMediaSrc(item.media.primary);
+            return (
+              <Link
+                key={item.id}
+                href={`/products/${item.slug}`}
+                className="group/kit flex min-w-0 cursor-pointer flex-col"
+                aria-label={item.shortName || item.name}
+              >
+                <span className="relative block aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-[#e7f2f6] to-white ring-1 ring-blu-deep/10 transition duration-300 group-hover/kit:-translate-y-0.5 group-hover/kit:shadow-[0_10px_20px_rgba(8,84,108,0.16)] group-hover/kit:ring-blu-teal/50">
+                  {src ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={src}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-contain p-1.5 transition duration-500 group-hover/kit:scale-110"
+                    />
+                  ) : (
+                    <span className="absolute inset-0 grid place-items-center px-1 text-center text-[0.6rem] leading-tight text-blu-muted">
+                      Image to follow
+                    </span>
+                  )}
+                  <span
+                    aria-hidden
+                    className="absolute left-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-blu-teal text-[0.6rem] font-bold text-white shadow-sm"
+                  >
+                    ✓
+                  </span>
+                </span>
+                <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[0.7rem] font-semibold leading-tight text-blu-deep">
+                  <span className="min-w-0 flex-1 truncate text-center">
+                    {products.length > 1
+                      ? (item.shortName || item.name).split(" ")[0]
+                      : item.shortName || item.name}
+                  </span>
+                  {products.length === 1 ? (
+                    <span
+                      aria-hidden
+                      className="text-blu-teal transition duration-300 group-hover/kit:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </li>
   );
 }

@@ -29,12 +29,24 @@ export type CompatibleAddon = {
   defaultSelected?: boolean;
 };
 
+export type ProductVariantChoice = {
+  id: string;
+  title: string;
+  sku: string;
+  priceMinor: number;
+  compareAtPriceMinor?: number | null;
+  available: boolean;
+  images: string[];
+};
+
 export type Product = {
   id: string;
   slug: string;
   sku: string;
   name: string;
   shortName: string;
+  /** Finish, size, or other choices. One listing stays one product. */
+  variants?: ProductVariantChoice[];
   category: ProductCategory;
   family: string;
   description: string;

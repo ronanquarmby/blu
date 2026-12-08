@@ -6,6 +6,9 @@ export type CartAddon = {
 export type CartLine = {
   id: string;
   productId: string;
+  variantId?: string;
+  /** Set when the line is a discounted package rather than a built setup. */
+  bundleId?: string;
   quantity: number;
   addons: CartAddon[];
 };
@@ -21,6 +24,9 @@ export type ValidatedCartLine = CartLine & {
   lineTotalMinor: number;
   productName: string;
   productSlug: string;
+  sku: string;
+  variantTitle?: string;
+  imageUrl?: string;
   availability: string;
 };
 

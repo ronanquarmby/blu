@@ -10,15 +10,25 @@ export const metadata = seo.water;
 
 export const revalidate = 120;
 
+const waterSystemOrder = ["blu-4in1-4l", "blu-2in1", "blu-water-chiller"];
+
 export default async function WaterSystemsPage() {
-  const products = (await getProductsByCategory("water-systems")).filter(
-    (p) => p.id === "blu-4in1-4l" || p.id === "blu-water-chiller",
-  );
-  const smartTap = (await getProductById("blu-smart-faucet")) ?? null;
-  const filter100 = (await getProductById("blu-filter-100g")) ?? null;
-  const filter600 = (await getProductById("blu-filter-600g")) ?? null;
-  const addonProducts = [smartTap, filter100, filter600].filter(
-    (p): p is NonNullable<typeof p> => Boolean(p),
+  const products = (await getProductsByCategory("water-systems"))
+    .filter((p) => waterSystemOrder.includes(p.id))
+    .sort((a, b) => waterSystemOrder.indexOf(a.id) - waterSystemOrder.indexOf(b.id));
+  const kitIds = [
+    "blu-smart-faucet",
+    "blu-filter-100g",
+    "blu-filter-600g",
+    "blu-cartridge-ppc",
+    "blu-cartridge-ro",
+    "blu-cartridge-t33",
+  ];
+  const kitProducts = (
+    await Promise.all(kitIds.map((id) => getProductById(id)))
+  ).filter((product): product is NonNullable<typeof product> => Boolean(product));
+  const addonProducts = kitProducts.filter((product) =>
+    ["blu-smart-faucet", "blu-filter-100g", "blu-filter-600g"].includes(product.id),
   );
 
   const jsonLd = graph(
@@ -38,16 +48,19 @@ export default async function WaterSystemsPage() {
             description: product.shortDescription || product.description,
             sku: product.sku,
             image: imageSrc ? [absoluteUrl(imageSrc)] : undefined,
-            offers: {
-              "@type": "Offer",
-              priceCurrency: product.currency,
-              price: (product.priceMinor / 100).toFixed(2),
-              availability:
-                product.availability === "available"
-                  ? "https://schema.org/InStock"
-                  : "https://schema.org/PreOrder",
-              url: absoluteUrl(`/products/${product.slug}`),
-            },
+            offers:
+              product.priceMinor > 0
+                ? {
+                    "@type": "Offer",
+                    priceCurrency: product.currency,
+                    price: (product.priceMinor / 100).toFixed(2),
+                    availability:
+                      product.availability === "available"
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/PreOrder",
+                    url: absoluteUrl(`/products/${product.slug}`),
+                  }
+                : undefined,
           },
         };
       }),
@@ -62,7 +75,11 @@ export default async function WaterSystemsPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <WaterSystemsLanding products={products} addonProducts={addonProducts} />
+      <WaterSystemsLanding
+        products={products}
+        addonProducts={addonProducts}
+        kitProducts={kitProducts}
+      />
     </>
   );
 }

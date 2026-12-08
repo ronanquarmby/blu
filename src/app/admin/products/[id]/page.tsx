@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireStaffOrRedirect } from "@/lib/admin/guards";
 import { getProductById } from "@/lib/products/service";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { zarFromMinor } from "@/lib/admin/money";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { ProductListActions } from "@/components/admin/ProductListActions";
 import { ProductMediaManager } from "@/components/admin/ProductMediaManager";
@@ -16,8 +17,14 @@ export default async function EditProductPage({
   const product = await getProductById(id);
   if (!product) notFound();
 
-  const variant = product.variants[0];
-  const inventoryAvailable = variant?.inventory.reduce((s, i) => s + i.available, 0) ?? 0;
+  const variantDrafts = product.variants.map((variant) => ({
+    id: variant.id,
+    title: variant.title,
+    sku: variant.sku,
+    price: zarFromMinor(variant.priceMinor),
+    inventoryAvailable: String(variant.inventory.reduce((sum, level) => sum + level.available, 0)),
+    availableForSale: variant.availableForSale,
+  }));
 
   return (
     <div className="space-y-5">
@@ -38,11 +45,13 @@ export default async function EditProductPage({
       />
       <ProductMediaManager
         productId={product.id}
+        variants={product.variants.map((variant) => ({ id: variant.id, title: variant.title }))}
         initialMedia={product.media.map((m) => ({
           id: m.id,
           url: m.url,
           alt: m.alt,
           position: m.position,
+          variantId: m.variantId,
         }))}
       />
       <ProductForm
@@ -58,16 +67,7 @@ export default async function EditProductPage({
           family: product.family ?? "",
           seoTitle: product.seoTitle ?? "",
           seoDescription: product.seoDescription ?? "",
-          variant: variant
-            ? {
-                id: variant.id,
-                title: variant.title,
-                sku: variant.sku,
-                priceMinor: variant.priceMinor,
-                availableForSale: variant.availableForSale,
-                inventoryAvailable,
-              }
-            : undefined,
+          variants: variantDrafts,
         }}
       />
     </div>

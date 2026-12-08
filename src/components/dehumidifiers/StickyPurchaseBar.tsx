@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import Link from "next/link";
 
 export function StickyPurchaseBar() {
   const [visible, setVisible] = useState(false);
@@ -27,26 +27,19 @@ export function StickyPurchaseBar() {
   }, []);
 
   return (
-    <div
-      className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-center p-4 md:inset-x-auto md:right-6 md:top-24 md:justify-end md:p-0 ${
-        visible ? "opacity-100" : "opacity-0"
-      } transition-opacity duration-300`}
-      aria-hidden={!visible}
-    >
-      <div
-        className={`pointer-events-auto transition-transform duration-300 ${
-          visible ? "translate-y-0" : "-translate-y-3"
+    <>
+      <Link
+        href="#choose"
+        tabIndex={visible ? 0 : -1}
+        aria-hidden={!visible}
+        style={{ transform: visible ? "translateY(-50%)" : "translate(100%, -50%)" }}
+        className={`pointer-events-auto fixed right-0 top-1/2 z-20 flex cursor-pointer items-center gap-2 overflow-hidden whitespace-nowrap rounded-l-[1.35rem] rounded-r-none bg-blu-teal pl-4 pr-3 text-sm font-medium leading-none tracking-wide text-white shadow-[-8px_0_24px_rgba(2,37,52,0.22)] transition-[transform,background-color,opacity] duration-300 [writing-mode:vertical-rl] [padding-top:1.75rem] [padding-bottom:1.75rem] hover:bg-blu-deep ${
+          visible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <PrimaryButton
-          href="#choose"
-          size="lg"
-          arrow
-          className={`shadow-xl ${!visible ? "pointer-events-none" : ""}`}
-        >
-          Choose Your Blu
-        </PrimaryButton>
-      </div>
-    </div>
+        Choose Your Blu
+        <span aria-hidden>→</span>
+      </Link>
+    </>
   );
 }

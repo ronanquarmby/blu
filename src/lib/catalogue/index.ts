@@ -24,7 +24,7 @@ const loadActiveProducts = unstable_cache(
     });
     return rows.map(mapDbProductToStorefront);
   },
-  ["storefront-active-products"],
+  ["storefront-active-products-v2"],
   { revalidate: 120, tags: [CATALOGUE_TAG] },
 );
 

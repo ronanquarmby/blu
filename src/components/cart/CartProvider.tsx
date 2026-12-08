@@ -24,8 +24,10 @@ type CartContextValue = {
   closeDrawer: () => void;
   addItem: (input: {
     productId: string;
+    variantId?: string;
     quantity?: number;
     addonIds?: string[];
+    bundleId?: string;
   }) => void;
   setQuantity: (lineId: string, quantity: number) => void;
   removeLine: (lineId: string) => void;
@@ -76,14 +78,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const itemCount = validated.lines.reduce((n, l) => n + l.quantity, 0);
 
   const addItem = useCallback(
-    (input: { productId: string; quantity?: number; addonIds?: string[] }) => {
+    (input: {
+      productId: string;
+      variantId?: string;
+      quantity?: number;
+      addonIds?: string[];
+      bundleId?: string;
+    }) => {
       const quantity = Math.min(Math.max(input.quantity ?? 1, 1), 20);
       setCart((prev) =>
         upsertLine(prev, {
           productId: input.productId,
+          variantId: input.variantId,
+          bundleId: input.bundleId,
           quantity,
           // Add-ons are per unit of the main product (same qty as the line)
-          addons: (input.addonIds ?? []).map((productId) => ({ productId, quantity })),
+          addons: input.bundleId
+            ? []
+            : (input.addonIds ?? []).map((productId) => ({ productId, quantity })),
         }),
       );
       setDrawerOpen(true);

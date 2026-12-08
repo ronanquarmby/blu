@@ -9,7 +9,11 @@ import {
 
 export function WaterSystemShowcase() {
   return (
-    <section id="water-systems" className="relative -mt-px overflow-hidden bg-[#022534] text-white">
+    <section
+      id="water-systems"
+      data-blu-slide="water"
+      className="relative -mt-px overflow-hidden bg-[#022534] text-white"
+    >
       {/* Full-height on mobile so copy isn’t crushed; 16:9 from md up */}
       <div className="relative w-full min-h-[100svh] md:min-h-0 md:aspect-[16/9]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
